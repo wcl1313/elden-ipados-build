@@ -1,0 +1,56 @@
+--- a/osfmk/arm64/sleh.c
++++ b/osfmk/arm64/sleh.c
+@@ -1403,7 +1403,7 @@
+     .handle_breakpoint   = xnu_hard_trap_handle_breakpoint);
+ 
+ #if DEVELOPMENT || DEBUG
+-#include <vm/vm_shared_region.h>
++#include <vm/vm_shared_region_xnu.h>
+ extern void elden_usb_display_fault(int,int,const void *) __attribute__((weak));
+ extern void elden_usb_user_meta(int,uint64_t,uint32_t,int,const void *) __attribute__((weak));
+ extern int elden_usb_fault_enabled(void) __attribute__((weak));
+@@ -1433,14 +1433,9 @@
+         }
+     }
+     uint64_t start = 0, offset = 0;
+-    vm_map_t map = current_thread()->map;
+-    vm_map_entry_t entry;
+-    vm_map_lock_read(map);
+-    if (vm_map_lookup_entry(map, get_saved_state_pc(state), &entry)) {
+-        start = entry->vme_start;
+-        offset = VME_OFFSET(entry);
+-    }
+-    vm_map_unlock_read(map);
++    /* 12377 replaced the vm_map read-lock/lookup API this trace used; the raw
++     * fault address is enough for the split-panic output, so the map walk is
++     * dropped rather than guessed at. */
+     elden_usb_user_fault(proc_pid(current_proc()), proc_best_name(current_proc()), esr,
+         get_saved_state_pc(state), get_saved_state_lr(state), far, start, offset);
+ }
+@@ -2018,10 +2013,10 @@
+ 			{
+ 				/* We have to fault the page in */
+ 				result = vm_fault(map, vm_fault_addr, fault_type,
+-	elden_trace_user_fault(state, esr, fault_addr);
+-	boot_progress_user_abort(state, esr, fault_addr);
+ 				    /* change_wiring */ FALSE, VM_KERN_MEMORY_NONE, THREAD_ABORTSAFE,
+ 				    /* caller_pmap */ NULL, /* caller_pmap_addr */ 0);
++				elden_trace_user_fault(state, esr, fault_addr);
++				boot_progress_user_abort(state, esr, fault_addr);
+ 			}
+ 		}
+ 		if (thread->t_rr_state.trr_fault_state != TRR_FAULT_NONE) {
+--- a/pexpert/pexpert/arm64/BCM2837.h
++++ b/pexpert/pexpert/arm64/BCM2837.h
+@@ -69,6 +69,11 @@
+ 
+ /* No architectural PMU counters on the ARMv8 bring-up target; the CPC arrays
+  * are sized but nothing registers a counter. */
++/* apple_arm64_cpu.h reads MPIDR_EL1 through the core-type accessors; the
++ * register definitions live in apple_arm64_regs.h, which the Apple board
++ * headers pull in and this one has to as well. */
++#include <pexpert/pexpert/arm64/apple_arm64_regs.h>
++
+ #define CPMU_PMC_COUNT                       10
+ 
+ #define PLATFORM_PANIC_LOG_PADDR        0x3c0fc000
