@@ -1,0 +1,14 @@
+name: probe-runner
+on: workflow_dispatch
+jobs:
+  p:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-27]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - run: |
+          echo "RUNNER=${{ matrix.os }}"; sw_vers; xcodebuild -version || true
+          ls /Applications | grep -i xcode || true
