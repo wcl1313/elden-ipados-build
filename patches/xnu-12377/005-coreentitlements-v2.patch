@@ -1,0 +1,34 @@
+diff --git a/EXTERNAL_HEADERS/CoreEntitlements/V2/API.h b/EXTERNAL_HEADERS/CoreEntitlements/V2/API.h
+new file mode 100644
+index 0000000..105a0f9
+--- /dev/null
++++ b/EXTERNAL_HEADERS/CoreEntitlements/V2/API.h
+@@ -0,0 +1,17 @@
++/*
++ * CoreEntitlements/V2/API.h - PureDarwin stub. xnu 12377 ships most of
++ * CoreEntitlements in EXTERNAL_HEADERS but not the V2/ directory, which
++ * libkern/amfi/amfi.h includes. Defer to the real headers and add only the two
++ * handle types they do not declare.
++ */
++
++#ifndef PD_COREENTITLEMENTS_V2_API_H
++#define PD_COREENTITLEMENTS_V2_API_H
++
++#include <CoreEntitlements/CoreEntitlements.h>
++#include <CoreEntitlements/Errors.h>
++
++typedef struct _CEContext        CEContext_t;
++typedef struct _CEKernelAPI      CEKernelAPI_t;
++
++#endif /* PD_COREENTITLEMENTS_V2_API_H */
+diff --git a/EXTERNAL_HEADERS/CoreEntitlements/V2/Kernel.h b/EXTERNAL_HEADERS/CoreEntitlements/V2/Kernel.h
+new file mode 100644
+index 0000000..7131a50
+--- /dev/null
++++ b/EXTERNAL_HEADERS/CoreEntitlements/V2/Kernel.h
+@@ -0,0 +1,5 @@
++/* CoreEntitlements/V2/Kernel.h - PureDarwin stub; see V2/API.h. */
++#ifndef PD_COREENTITLEMENTS_KERNEL_H
++#define PD_COREENTITLEMENTS_KERNEL_H
++#include <CoreEntitlements/V2/API.h>
++#endif
