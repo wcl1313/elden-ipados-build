@@ -1,0 +1,101 @@
+name: build27-xnu
+
+on:
+  workflow_dispatch:
+    inputs:
+      xnu_tag:
+        description: XNU tag to clone
+        default: "xnu-12377.121.6"
+      xnu_commit:
+        description: XNU commit (12377 line)
+        default: "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+      xcode:
+        description: Xcode under /Applications/Xcode_<x>.app
+        default: "26.6"
+      patch:
+        description: "1 = replace the upstream xnu patch series with patches/xnu-12377/elden-working-tree.patch"
+        default: "1"
+      bootstrap:
+        description: "1 = XNU_BOOTSTRAP (link without the source archives)"
+        default: "1"
+      cyber:
+        description: extra env line, e.g. XNU_ARCH_STRING=arm64e
+        default: "UNIXNU_XNU_ARCH=arm64"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  kernel27:
+    runs-on: macos-26
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          set -x
+          sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          sw_vers
+          uname -m
+          df -h /
+
+      - name: Host tools
+        run: |
+          brew install llvm cmake ninja bison unifdef zstd dtc mtools blacktop/tap/ipsw || true
+          command -v cmake ninja bison unifdef zstd dtc mformat
+
+      - name: Clone the UniXNU framework
+        run: git clone --depth 1 https://github.com/UniXNU/UniXNU.git ux
+
+      - name: Install the 27 patch series
+        run: |
+          set -eux
+          if [ "${{ inputs.patch }}" = "1" ]; then
+            rm -f ux/patches/xnu/*.patch ux/kits/XnuPrelink/patches/*.patch
+            cp patches/xnu-12377/elden-working-tree.patch ux/patches/xnu/000-elden-12377.patch
+            ls -l ux/patches/xnu
+          fi
+
+      - name: Build the kernel
+        working-directory: ux
+        env:
+          UNIXNU_XNU_TAG: ${{ inputs.xnu_tag }}
+          UNIXNU_XNU_COMMIT: ${{ inputs.xnu_commit }}
+          UNIXNU_XNU_DARWIN: "25.5.0"
+          UNIXNU_XNU_VERSION: "12377.121.6"
+          UNIXNU_IOS_VERSION: "27.0"
+          XNU_BOOTSTRAP: ${{ inputs.bootstrap }}
+          JOBS: "3"
+          EXTRA: ${{ inputs.cyber }}
+        run: |
+          set -x
+          export "$EXTRA"
+          env | sort > /tmp/env.txt
+          bash scripts/build-xnu-4k-baseline.sh 2>&1 | tee /tmp/xnu-build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Collect results
+        if: always()
+        run: |
+          set -x
+          mkdir -p /tmp/out
+          cp /tmp/xnu-build.log /tmp/out/ 2>/dev/null || true
+          cp /tmp/env.txt /tmp/out/ 2>/dev/null || true
+          find ux/build -maxdepth 3 -name '*.log' -o -maxdepth 3 -name 'mach.*' 2>/dev/null | head -50
+          (cd ux && tar czf /tmp/out/build-dir.tgz build/xnu 2>/dev/null || true)
+          ls -l /tmp/out
+          tail -80 /tmp/xnu-build.log 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xnu27-build
+          path: /tmp/out
+          retention-days: 7
