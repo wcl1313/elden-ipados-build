@@ -1,0 +1,22 @@
+name: probe
+run-name: probe-macos-toolchain
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - name: system-and-toolchain-info
+        run: |
+          sw_vers
+          uname -a
+          sysctl -n hw.ncpu hw.memsize
+          df -h /
+          xcodebuild -version || true
+          ls /Applications | grep -i xcode || true
+          xcodebuild -showsdks || true
+          xcrun --sdk iphoneos --show-sdk-version || true
+          python3 --version
+          clang --version || true
+          which avbtool || true
