@@ -1,0 +1,62 @@
+name: fetch27b
+run-name: decode-ipados-27-kernelcache
+on:
+  workflow_dispatch:
+jobs:
+  dec:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: toolchain
+        run: |
+          set -eux
+          XC=$(ls -d /Applications/Xcode_26.2*.app 2>/dev/null | head -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          brew install llvm@20 >/dev/null 2>&1 || true
+          ls /opt/homebrew/opt/llvm@20/bin/llvm-objcopy
+      - name: ensure-ipsw-tool
+        run: |
+          set -eux
+          brew install blacktop/tap/ipsw >/dev/null 2>&1 || brew install ipsw >/dev/null 2>&1 || true
+          which ipsw || true
+          ipsw version || true
+      - name: download-ipsw
+        run: |
+          set -eux
+          URL='https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw'
+          mkdir -p work && cd work
+          curl -fL --retry 3 --retry-delay 5 -o ipsw.zip "$URL"
+          unzip -o -j ipsw.zip kernelcache.release.ipad17 -d . >/dev/null
+          ls -l kernelcache.release.ipad17
+          shasum -a 256 kernelcache.release.ipad17
+      - name: decode
+        run: |
+          set -eux
+          cd work
+          ipsw kernel dec --help || true
+          mkdir -p dec
+          ipsw kernel dec kernelcache.release.ipad17 --output dec 2>&1 | tail -20 || \
+          ipsw kernel dec kernelcache.release.ipad17 2>&1 | tail -20 || true
+          find . -maxdepth 2 -type f | sort
+          for f in $(find . -maxdepth 2 -type f ! -name ipsw.zip); do echo "$(shasum -a 256 "$f")"; done
+          echo "PROFILE_EXPECT=38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a"
+          echo "FORK_V91_EXPECT=f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7"
+      - name: devicetree
+        run: |
+          set -eux
+          cd work
+          ipsw device-tree --help || true
+          ipsw device-tree kernelcache.release.ipad17 -o dt 2>&1 | tail -10 || true
+          find . -maxdepth 2 -name '*dt*' -o -maxdepth 2 -name '*.im4p' | head -20 || true
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipados27-decoded
+          path: |
+            work/dec
+            work/dt
+            work/kernelcache.release.ipad17
+          if-no-files-found: warn
