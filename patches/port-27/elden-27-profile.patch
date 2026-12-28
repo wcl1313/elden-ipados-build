@@ -1,0 +1,2345 @@
+diff --git a/board.toml b/board.toml
+index 5a7f3c7..7899da3 100644
+--- a/board.toml
++++ b/board.toml
+@@ -6,7 +6,7 @@ schema_version = 2
+ name = "elden"
+ soc = "SM8750P"
+ soc_source = "sm8750"
+-os_profile = "ipados-17.7.11-21H461"
++os_profile = "ipados-27.0.1-24A446"
+ model_id = "TB322FC"
+ description = "Lenovo Legion Y700 Gen 4"
+ kit = "elden"
+diff --git a/porting.toml b/porting.toml
+index 7242e14..16f05ac 100644
+--- a/porting.toml
++++ b/porting.toml
+@@ -4,7 +4,7 @@ schema_version = 1
+ [device]
+ name = "elden"
+ soc = "SM8750P"
+-os_profile = "ipados-17.7.11-21H461"
++os_profile = "ipados-27.0.1-24A446"
+ summary = "Lenovo Legion Y700 Gen 4 (TB322FC / SM8750P / Adreno 830) running iPadOS 17.7.11 (21H461) on 13.822 GiB RAM, 8-core SCMI CPU, UFS 4.0 32-slot DMA + 110.00 GiB persistent APFS Data (118 GB / 116.63 GB available), DPU-3 120/165 Hz direct scanout, 360 Hz NT36536 touch + DT2W + AP501U stylus (120 Hz), pure NativeAdrenoMetalV2 (W51-S19c, WebGL PASS), WCN7861 Wi-Fi (433-496 Mbps SpeedTest, full status-bar RSSI), and Bluetooth SE-DMA + FreeArc A2DP audio. Internal AW88461 speakers and AW86937 dual LRA haptics remain safety-locked (0/0); landscape swipe/wake flash and Iris VPU 3.5 HW decode remain open."
+ 
+ [[area]]
+diff --git a/profiles/v91/image-build/plan.json b/profiles/v91/image-build/plan.json
+index 8756602..9b5d356 100644
+--- a/profiles/v91/image-build/plan.json
++++ b/profiles/v91/image-build/plan.json
+@@ -1512,7 +1512,7 @@
+   "prelink": {
+     "repository": "https://github.com/UniXNU/XnuPrelink.git",
+     "commit": "2b6ffb50117eee820b98aca9bd51b5c7dfb2970e",
+-    "original_kernelcache_sha256": "f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7",
++    "original_kernelcache_sha256": "38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a",
+     "slide": "-0x1000000",
+     "roots": [
+       "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
+@@ -1544,43 +1544,42 @@
+       "com.apple.kext.CoreTrust",
+       "com.apple.security.AppleImage4",
+       "com.apple.security.sandbox",
+-      "com.apple.iokit.IOHIDFamily",
+-      "com.apple.iokit.IOHIDEventDriver"
++      "com.apple.iokit.IOHIDFamily"
+     ],
+     "early_security_initializers": [
+-      "com.apple.driver.AppleMobileFileIntegrity=0xfffffff005ab4ae0"
++      "com.apple.driver.AppleMobileFileIntegrity=0xfffffe00092551ac"
+     ],
+     "original_executable_sha256": {
+-      "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib": "8c9a78bbe81e9b2ac3f70eaa80eaff7d8ef92b1261ba6a43b72ddeb74e7c0ffe",
+-      "com.apple.driver.AppleARMPlatform": "6af4faa236f7adc0d297d99eae53ce7590bc250b76647619128c62c8165df052",
+-      "com.apple.driver.AppleARMWatchdogTimer": "fe9b7ca78df85b0a8292f3e8130e658b53ecb987da76f8e3bae7722f37df5173",
+-      "com.apple.driver.AppleAudioClockLibs": "de978de09106b5edfb22a07eb6e5a6d0f28f6f4a0501c52150ab0d8dae6e73cd",
+-      "com.apple.driver.AppleEffaceableStorage": "5c57407704dc07825e8c48db8a49d4e8c5400877916f20f99104c3f22c9b7d75",
+-      "com.apple.driver.AppleIISController": "a9513a3b9197d6ce1627b7d9838860debfda5278cc6ad0d32ab301666a1a969d",
+-      "com.apple.driver.AppleM2ScalerCSCDriver": "6f82831a3134fca5b9a479b7576c9a8bfcacc4dd9e344b70de77859a0fe9f4d0",
+-      "com.apple.driver.AppleMobileFileIntegrity": "a1088aaabc259418ed503d08df29b6146470b8c962696c688122a1f60a141db6",
+-      "com.apple.driver.ApplePMGR": "2c433279d004803b7ef02948e550ad6b77aa3f84b02a06a357e00fa738310a99",
+-      "com.apple.driver.IODARTFamily": "edbad6b23c82ab1a2c15ee4cb04f49db059ee7ba76304bcc940e0e03219d0f68",
+-      "com.apple.filesystems.apfs": "3192441dae74abc0d82e9069447194934598c1c63d2dacba0fb8599eef9996d7",
+-      "com.apple.iokit.CoreAnalyticsFamily": "d78b58a1c2bcb4f95e04b7b17e7f70e3f802766c33f891e6ff96d347905e9085",
+-      "com.apple.iokit.IOAVFamily": "67b14c98432c7f66442061000a61fb24392fd6ca91a221fb30fb693a6b7f24a7",
+-      "com.apple.iokit.IOAudio2Family": "9cca009c0d3fd20c2e5fbf5013ee5d8c28db789dedd904bd5f6e2b797da39ea0",
+-      "com.apple.iokit.IOCECFamily": "d2d5581e4c0ef0c5924cd9f7316d9ff97132591a59bbd9cfa5f31219ee7a61cc",
+-      "com.apple.iokit.IOCryptoAcceleratorFamily": "ea3a832e7aa88a2d7bfeb57736c11075e4ec025c0c93596eb19d918f5d8e20d5",
+-      "com.apple.iokit.IOGPUFamily": "d372b021ff816aaf6f2e3ca991d0f88d2322af0e06e6bb739740f5d6d5f23b35",
+-      "com.apple.iokit.IOHDCPFamily": "b163969cb98e15b819e4a13dce83a850a566d55ee16e6f2cb7ff1c87d5afd50c",
+-      "com.apple.iokit.IOHIDFamily": "7e4c5104814f2e773d5be13d092dec53ee44ba5a61a81264b229780406e86b72",
+-      "com.apple.iokit.IOMobileGraphicsFamily": "2e044ee68c1650397e1435234ca6459206262e4c7ed709cb7131c6f664f9bd9b",
+-      "com.apple.iokit.IOReportFamily": "2465da11391ec3d57efe3dca172ad4203190dceda88bbc1132de4ef93255a282",
+-      "com.apple.iokit.IOSlowAdaptiveClockingFamily": "e99d0157c00969fcf4b59b79c8b9cbfd28f65a1778c4b0733af301b94c912607",
+-      "com.apple.iokit.IOStorageFamily": "852b7846a9039c58fde08478416080af38ffcd5b47c08c889b28497f5f5b4061",
+-      "com.apple.iokit.IOSurface": "6f30c4fccca429b53281ceb298de8cdd4d4dd67deabbe800d436a9d27e1e9dc9",
+-      "com.apple.kec.Libm": "fd77a8fc1d5a23aba7c2bd389f7b0915d70ffc23d53ac33c7f4fce30a960b6c3",
+-      "com.apple.kec.corecrypto": "317834f75174c1ef1ae9214fd45293dc7f8c6c1a51bde7f287bac139ac7a74a1",
+-      "com.apple.kext.AppleMatch": "26262d55a2b25deaa8d02577a8b74a7b9cb42bade1a9efb06a3ff6ba0f95f4b6",
+-      "com.apple.kext.CoreTrust": "10063b23097d34244ded39f3d7991bef6a933f3a2b36bcfa511585031c6d4ec0",
+-      "com.apple.security.AppleImage4": "94eee9bff8da89bb6cd12c5c8ba0c3e2ec186783f26a2e14a8c8dba0046c1290",
+-      "com.apple.security.sandbox": "2f79896751bf9eb1f78b0a13ffeb50acd0c27acdb19bbdf15908a4f6c13e2788"
++      "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib": "d2b081f69209c436736f1565bc518650267327dc571b00572c5ec0a1bf5aa67d",
++      "com.apple.driver.AppleARMPlatform": "c3780c04522da36463f967f412fe7ae90414294d4d03e0e1b2f1491b3f3627a0",
++      "com.apple.driver.AppleARMWatchdogTimer": "ff81877d4e9b7211db930229573dd42dbed3852c916d7cfaf20b59b7d2fae60c",
++      "com.apple.driver.AppleAudioClockLibs": "bbb38f53aa63c1951adc01901dbff580066aa43396eea161034c8e2f18f31fe1",
++      "com.apple.driver.AppleEffaceableStorage": "4216eba77d0d52eeb146df16c46a2e001a9d15cb43d41bbd06cf688e956088ec",
++      "com.apple.driver.AppleIISController": "57b3cf042d6f6644644c7213bfd4b9bb4847bd3ab19fc761c07e2f3648a0b710",
++      "com.apple.driver.AppleM2ScalerCSCDriver": "580a4816b6884b572666ed71eacb2ec15e30c01d4e1c1aaff2fb3b20dd8484e4",
++      "com.apple.driver.AppleMobileFileIntegrity": "ede2c3e95b1ac0bbd946d9c70077e4bd95bc752f59b81ade53c5968ce2cfabe7",
++      "com.apple.driver.ApplePMGR": "06f7b1ec629834499024ea88f52a0524afce0be80600f1e8f3b2a3ce22ac84d6",
++      "com.apple.driver.IODARTFamily": "90cbe3138ff28165d64223d233f66c8865ddc3879a9ddfb4cf70b73991aa1301",
++      "com.apple.filesystems.apfs": "39a3c8b1b554cd79fa518b31ae1ce49794b0d5e0a9ee44fef79bb99d76e38112",
++      "com.apple.iokit.CoreAnalyticsFamily": "a705c3901f5ce4a243d5a77a62e0c5202f95236a7ee86d98556e4da2ca53ef47",
++      "com.apple.iokit.IOAVFamily": "81d6f0749359902d97f9b0ceff03cc601cfaa74809fa037baaa51cf53d4e0684",
++      "com.apple.iokit.IOAudio2Family": "a0167b79773950dbce820f0c0999c6a7d860f4b116a51ba71898dab83255ca83",
++      "com.apple.iokit.IOCECFamily": "962ae3f1e8ee7943c85dc3a108a2511b2a5e43efaa5cc5ee18f5a22d0283b7ec",
++      "com.apple.iokit.IOCryptoAcceleratorFamily": "7f5b003d7f4795aae62e940ff615d166649d7f464d69137baa04c67556ac81b2",
++      "com.apple.iokit.IOGPUFamily": "638e5fdb3d9ed99638eb5a63125c124833a5b9440bd5b769464eb6f2fa04a5cc",
++      "com.apple.iokit.IOHDCPFamily": "08c8496d363ba5e07d49c46afc8935d60f9d1cde3778caebb7569d2d319aca98",
++      "com.apple.iokit.IOMobileGraphicsFamily": "63ed79a58a70271920c207fb4e0f6d102934f2cc37ee846f63cc50c6e3d193a6",
++      "com.apple.iokit.IOReportFamily": "e2183cfe1cfd3e787b1b8f01083904e45e8a7b7ad9ced354cab72732e3776a95",
++      "com.apple.iokit.IOSlowAdaptiveClockingFamily": "83492eb23fd2cad0ccc438abfb80c7ff6dbd5bb21cab7759ef1970154469dcb4",
++      "com.apple.iokit.IOStorageFamily": "6bcf55e16105591f48fd36774624fbadf91f7fe5ee57182d1d2e1a100d36e3b4",
++      "com.apple.iokit.IOSurface": "01c88276706b4e608cadda8e6efd4ab5e9c18ba73423b04cc70cfb0b34728fea",
++      "com.apple.kec.Libm": "23fa12052a4d9ef66ab805fc39d9ea2f5126ce042f727d43998d2b75f6dae3b9",
++      "com.apple.kec.corecrypto": "0d902ec7a999a1aba3ad11170fa668306139bc0b635689385cba31f22c7974c1",
++      "com.apple.kext.AppleMatch": "d0f655ece5aaae369b5c33f80e64c954401f7666c1b1fe3c0bfbe52f3b64b6d7",
++      "com.apple.kext.CoreTrust": "33b21b0e72f41312b4190dc2d3aa06026577d75195d8507303e2da662df2a894",
++      "com.apple.security.AppleImage4": "353391ff3cf654e62f16078edde86f7bbd94ab8b048715d9b1037a2ea91c0633",
++      "com.apple.security.sandbox": "ba061ad30c36fe5d4a6f9d8e791d39bafb881873c927a81fd1bf0217192ba7e0",
++      "com.apple.iokit.IOHIDFamily": "b40f95bb81f14e3501d76f849fdaa811288e37d9c1b52994c01016e031186cd3"
+     }
+   },
+   "mutable_native_metadata": [
+diff --git a/profiles/v91/manifest.json b/profiles/v91/manifest.json
+index 57b6627..8014106 100644
+--- a/profiles/v91/manifest.json
++++ b/profiles/v91/manifest.json
+@@ -1,6 +1,6 @@
+ {
+   "profile": "v91-settings",
+-  "xnu_commit": "d8b80295118ef25ac3a784134bcf95cd8e88109f",
++  "xnu_commit": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+   "source_files": {
+     "sources/backlight/Aw99706.c": "04537e57ec4de8cf23f2927a5e16522c7fc8f24b6a43903391160b6f79dc85a7",
+     "sources/backlight/Aw99706.h": "d899e03315535f439f580ac215f3a0d253ad070ca17b8a0970104e1c296e6f2f",
+diff --git a/profiles/v91/reconstruction/xnu-working-tree.patch b/profiles/v91/reconstruction/xnu-working-tree.patch
+index 34dd8f1..b4b72c2 100644
+--- a/profiles/v91/reconstruction/xnu-working-tree.patch
++++ b/profiles/v91/reconstruction/xnu-working-tree.patch
+@@ -15,10 +15,10 @@ index 60e7e8f..5831a6c 100644
+  extern "C" {
+  #endif
+ diff --git a/bsd/conf/Makefile.template b/bsd/conf/Makefile.template
+-index 1e2c5d1..882c1c9 100644
++index c4cbbe9..16c4182 100644
+ --- a/bsd/conf/Makefile.template
+ +++ b/bsd/conf/Makefile.template
+-@@ -544,7 +544,7 @@ $(COBJS): .CFLAGS
++@@ -595,7 +595,7 @@ $(COBJS): .CFLAGS
+  	$(_v)$(REPLACECONTENTS) $@ $(KCC) $(CFLAGS) $(INCFLAGS)
+  $(CXXOBJS): .CXXFLAGS
+  .CXXFLAGS: ALWAYS
+@@ -28,7 +28,7 @@ index 1e2c5d1..882c1c9 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/bsd/dev/arm/systemcalls.c b/bsd/dev/arm/systemcalls.c
+-index 8a1ec42..7c639ee 100644
++index 0906700..9f1d849 100644
+ --- a/bsd/dev/arm/systemcalls.c
+ +++ b/bsd/dev/arm/systemcalls.c
+ @@ -41,6 +41,10 @@ extern int32_t dtrace_systrace_syscall(struct proc *, void *, int *);
+@@ -55,7 +55,7 @@ index 8a1ec42..7c639ee 100644
+  #ifdef CONFIG_IOCOUNT_TRACE
+  	uthread->uu_iocount = 0;
+ diff --git a/bsd/kern/bsd_init.c b/bsd/kern/bsd_init.c
+-index bb558ee..f394e74 100644
++index ffe7ce0..5bc65a1 100644
+ --- a/bsd/kern/bsd_init.c
+ +++ b/bsd/kern/bsd_init.c
+ @@ -1,3 +1,4 @@
+@@ -63,7 +63,7 @@ index bb558ee..f394e74 100644
+  /*
+   * Copyright (c) 2000-2021 Apple Inc. All rights reserved.
+   *
+-@@ -478,9 +479,95 @@ bsd_rooted_ramdisk(void)
++@@ -481,9 +482,95 @@ bsd_rooted_ramdisk(void)
+   * of the tro_ucred field so that the uthread structure can be
+   * used like any other.
+   */
+@@ -159,7 +159,7 @@ index bb558ee..f394e74 100644
+  	struct uthread *ut;
+  	vnode_t init_rootvnode = NULLVP;
+  	struct proc_ro_data kernproc_ro_data = {
+-@@ -500,7 +587,7 @@ bsd_init(void)
++@@ -503,7 +590,7 @@ bsd_init(void)
+  #if DEBUG_BSDINIT
+  #define bsd_init_kprintf(x, ...) kprintf("bsd_init: " x, ## __VA_ARGS__)
+  #else
+@@ -168,7 +168,7 @@ index bb558ee..f394e74 100644
+  #endif
+  
+  	throttle_init();
+-@@ -688,6 +775,13 @@ bsd_init(void)
++@@ -691,6 +778,13 @@ bsd_init(void)
+  	bsd_init_kprintf("calling bsd_bufferinit\n");
+  	bsd_bufferinit();
+  
+@@ -182,7 +182,7 @@ index bb558ee..f394e74 100644
+  	/*
+  	 * Initialize the calendar.
+  	 */
+-@@ -697,6 +791,27 @@ bsd_init(void)
++@@ -700,6 +794,27 @@ bsd_init(void)
+  	/* Initialize the file systems. */
+  	bsd_init_kprintf("calling vfsinit\n");
+  	vfsinit();
+@@ -210,7 +210,7 @@ index bb558ee..f394e74 100644
+  
+  #if CONFIG_PROC_UUID_POLICY
+  	/* Initial proc_uuid_policy subsystem */
+-@@ -798,6 +913,15 @@ bsd_init(void)
++@@ -803,6 +918,15 @@ bsd_init(void)
+  
+  	bsd_init_kprintf("calling sysctl_mib_init\n");
+  	sysctl_mib_init();
+@@ -226,7 +226,7 @@ index bb558ee..f394e74 100644
+  
+  	bsd_init_kprintf("calling bsd_autoconf\n");
+  	bsd_autoconf();
+-@@ -805,6 +929,10 @@ bsd_init(void)
++@@ -810,6 +934,10 @@ bsd_init(void)
+  #if CONFIG_DTRACE
+  	dtrace_postinit();
+  #endif
+@@ -237,7 +237,7 @@ index bb558ee..f394e74 100644
+  
+  	/*
+  	 * We attach the loopback interface *way* down here to ensure
+-@@ -888,7 +1016,9 @@ bsd_init(void)
++@@ -893,7 +1021,9 @@ bsd_init(void)
+  #endif
+  
+  		bsd_init_kprintf("vfs_mountroot\n");
+@@ -247,7 +247,7 @@ index bb558ee..f394e74 100644
+  			break;
+  		}
+  		rootdevice[0] = '\0';
+-@@ -942,9 +1072,42 @@ bsd_init(void)
++@@ -947,9 +1077,42 @@ bsd_init(void)
+  		if (require_rootauth) {
+  			/* enforce sealedness */
+  			int autherr = VNOP_IOCTL(rootvnode, FSIOC_KERNEL_ROOTAUTH, NULL, 0, vfs_context_kernel());
+@@ -291,7 +291,7 @@ index bb558ee..f394e74 100644
+  		}
+  	}
+  
+-@@ -1070,6 +1233,32 @@ bsd_init(void)
++@@ -1079,6 +1242,32 @@ bsd_init(void)
+  	bsd_init_kprintf("done\n");
+  }
+  
+@@ -324,7 +324,7 @@ index bb558ee..f394e74 100644
+  void
+  bsdinit_task(void)
+  {
+-@@ -1117,7 +1306,15 @@ bsd_autoconf(void)
++@@ -1126,7 +1315,15 @@ bsd_autoconf(void)
+  		}
+  	}
+  
+@@ -342,10 +342,10 @@ index bb558ee..f394e74 100644
+  
+  
+ diff --git a/bsd/kern/kdebug.c b/bsd/kern/kdebug.c
+-index 36a06f9..54ee901 100644
++index a8abc69..33a83a0 100644
+ --- a/bsd/kern/kdebug.c
+ +++ b/bsd/kern/kdebug.c
+-@@ -119,6 +119,13 @@ typedef uint8_t *typefilter_t;
++@@ -125,6 +125,13 @@ typedef uint8_t *typefilter_t;
+  
+  static typefilter_t kdbg_typefilter;
+  static mach_port_t kdbg_typefilter_memory_entry;
+@@ -359,7 +359,7 @@ index 36a06f9..54ee901 100644
+  
+  /*
+   * There are 3 combinations of page sizes:
+-@@ -156,6 +163,9 @@ typefilter_deallocate(typefilter_t tf)
++@@ -162,6 +169,9 @@ typefilter_deallocate(typefilter_t tf)
+  static void
+  typefilter_copy(typefilter_t dst, typefilter_t src)
+  {
+@@ -369,7 +369,7 @@ index 36a06f9..54ee901 100644
+  	assert(src != NULL);
+  	assert(dst != NULL);
+  	memcpy(dst, src, KDBG_TYPEFILTER_BITMAP_SIZE);
+-@@ -164,6 +174,9 @@ typefilter_copy(typefilter_t dst, typefilter_t src)
++@@ -170,6 +180,9 @@ typefilter_copy(typefilter_t dst, typefilter_t src)
+  static void
+  typefilter_reject_all(typefilter_t tf)
+  {
+@@ -379,7 +379,7 @@ index 36a06f9..54ee901 100644
+  	assert(tf != NULL);
+  	memset(tf, 0, KDBG_TYPEFILTER_BITMAP_SIZE);
+  }
+-@@ -171,6 +184,9 @@ typefilter_reject_all(typefilter_t tf)
++@@ -177,6 +190,9 @@ typefilter_reject_all(typefilter_t tf)
+  static void
+  typefilter_allow_all(typefilter_t tf)
+  {
+@@ -389,7 +389,7 @@ index 36a06f9..54ee901 100644
+  	assert(tf != NULL);
+  	memset(tf, ~0, KDBG_TYPEFILTER_BITMAP_SIZE);
+  }
+-@@ -178,6 +194,9 @@ typefilter_allow_all(typefilter_t tf)
++@@ -184,6 +200,9 @@ typefilter_allow_all(typefilter_t tf)
+  static void
+  typefilter_allow_class(typefilter_t tf, uint8_t class)
+  {
+@@ -399,7 +399,7 @@ index 36a06f9..54ee901 100644
+  	assert(tf != NULL);
+  	const uint32_t BYTES_PER_CLASS = 256 / 8; // 256 subclasses, 1 bit each
+  	memset(&tf[class * BYTES_PER_CLASS], 0xFF, BYTES_PER_CLASS);
+-@@ -186,6 +205,9 @@ typefilter_allow_class(typefilter_t tf, uint8_t class)
++@@ -192,6 +211,9 @@ typefilter_allow_class(typefilter_t tf, uint8_t class)
+  static void
+  typefilter_allow_csc(typefilter_t tf, uint16_t csc)
+  {
+@@ -409,7 +409,7 @@ index 36a06f9..54ee901 100644
+  	assert(tf != NULL);
+  	setbit(tf, csc);
+  }
+-@@ -1003,10 +1025,24 @@ kdebug_trace(struct proc *p, struct kdebug_trace_args *uap, int32_t *retval)
++@@ -1207,10 +1229,24 @@ kdebug_trace(struct proc *p, struct kdebug_trace_args *uap, int32_t *retval)
+  // It is intentional that error conditions are not checked until kdebug is
+  // enabled. This is to match the userspace wrapper behavior, which is optimizing
+  // for non-error case performance.
+@@ -434,7 +434,7 @@ index 36a06f9..54ee901 100644
+  	if (__probable(kdebug_enable == 0)) {
+  		return 0;
+  	}
+-@@ -1741,6 +1777,10 @@ kdbg_disable_typefilter(void)
++@@ -1940,6 +1976,10 @@ kdbg_disable_typefilter(void)
+  uint32_t
+  kdebug_commpage_state(void)
+  {
+@@ -445,7 +445,7 @@ index 36a06f9..54ee901 100644
+  	uint32_t state = 0;
+  	if (kdebug_enable) {
+  		state |= KDEBUG_COMMPAGE_ENABLE_TRACE;
+-@@ -1751,6 +1791,10 @@ kdebug_commpage_state(void)
++@@ -1950,6 +1990,10 @@ kdebug_commpage_state(void)
+  			state |= KDEBUG_COMMPAGE_CONTINUOUS;
+  		}
+  	}
+@@ -457,7 +457,7 @@ index 36a06f9..54ee901 100644
+  }
+  
+ diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
+-index 8bba078..21b7315 100644
++index 2467b24..08c833c 100644
+ --- a/bsd/kern/kern_exec.c
+ +++ b/bsd/kern/kern_exec.c
+ @@ -1,3 +1,4 @@
+@@ -465,7 +465,7 @@ index 8bba078..21b7315 100644
+  /*
+   * Copyright (c) 2000-2020 Apple Inc. All rights reserved.
+   *
+-@@ -183,7 +184,7 @@
++@@ -187,7 +188,7 @@
+  
+  #include "kern_exec_internal.h"
+  
+@@ -474,7 +474,7 @@ index 8bba078..21b7315 100644
+  
+  #include <mach/exclaves.h>
+  
+-@@ -470,6 +471,9 @@ exec_add_user_string(struct image_params *imgp, user_addr_t str, int seg, boolea
++@@ -473,6 +474,9 @@ exec_add_user_string(struct image_params *imgp, user_addr_t str, int seg, boolea
+   * in the same fashion as the stack_guard and malloc_entropy keys.
+   */
+  #define EXECUTABLE_KEY "executable_path="
+@@ -484,7 +484,7 @@ index 8bba078..21b7315 100644
+  
+  /*
+   * exec_save_path
+-@@ -1343,7 +1347,9 @@ grade:
++@@ -2075,7 +2079,9 @@ grade:
+  	/*
+  	 * Actually load the image file we previously decided to load.
+  	 */
+@@ -494,7 +494,7 @@ index 8bba078..21b7315 100644
+  	if (lret != LOAD_SUCCESS) {
+  		error = load_return_to_errno(lret);
+  
+-@@ -2215,6 +2221,7 @@ exec_activate_image(struct image_params *imgp)
++@@ -2959,6 +2965,7 @@ exec_activate_image(struct image_params *imgp)
+  	int once = 1;   /* save SGUID-ness for interpreted files */
+  	int i;
+  	int itercount = 0;
+@@ -502,7 +502,7 @@ index 8bba078..21b7315 100644
+  	proc_t p = vfs_context_proc(imgp->ip_vfs_context);
+  
+  	/*
+-@@ -2240,6 +2247,10 @@ exec_activate_image(struct image_params *imgp)
++@@ -2984,6 +2991,10 @@ exec_activate_image(struct image_params *imgp)
+  
+  	ndp = kalloc_type(struct nameidata, Z_WAITOK | Z_ZERO | Z_NOFAIL);
+  
+@@ -513,7 +513,7 @@ index 8bba078..21b7315 100644
+  	NDINIT(ndp, LOOKUP, OP_LOOKUP, FOLLOW | LOCKLEAF | AUDITVNPATH1,
+  	    UIO_SYSSPACE, CAST_USER_ADDR_T(excpath), imgp->ip_vfs_context);
+  
+-@@ -2253,6 +2264,7 @@ again:
++@@ -2997,6 +3008,7 @@ again:
+  	}
+  	imgp->ip_ndp = ndp;     /* successful namei(); call nameidone() later */
+  	imgp->ip_vp = ndp->ni_vp;       /* if set, need to vnode_put() at some point */
+@@ -521,7 +521,7 @@ index 8bba078..21b7315 100644
+  
+  	/*
+  	 * Before we start the transition from binary A to binary B, make
+-@@ -2273,11 +2285,14 @@ again:
++@@ -3017,11 +3029,14 @@ again:
+  		goto bad_notrans;
+  	}
+  
+@@ -536,7 +536,7 @@ index 8bba078..21b7315 100644
+  	/* Copy; avoid invocation of an interpreter overwriting the original */
+  	if (once) {
+  		once = 0;
+-@@ -2297,6 +2312,7 @@ again:
++@@ -3041,6 +3056,7 @@ again:
+  	}
+  
+  encapsulated_binary:
+@@ -544,7 +544,7 @@ index 8bba078..21b7315 100644
+  	/* Limit the number of iterations we will attempt on each binary */
+  	if (++itercount > EAI_ITERLIMIT) {
+  		error = EBADEXEC;
+-@@ -2304,6 +2320,7 @@ encapsulated_binary:
++@@ -3048,6 +3064,7 @@ encapsulated_binary:
+  	}
+  	error = -1;
+  	for (i = 0; error == -1 && execsw[i].ex_imgact != NULL; i++) {
+@@ -552,7 +552,7 @@ index 8bba078..21b7315 100644
+  		error = (*execsw[i].ex_imgact)(imgp);
+  
+  		switch (error) {
+-@@ -2363,6 +2380,7 @@ encapsulated_binary:
++@@ -3107,6 +3124,7 @@ encapsulated_binary:
+  	if (error == -1) {
+  		error = ENOEXEC;
+  	} else if (error == 0) {
+@@ -560,7 +560,7 @@ index 8bba078..21b7315 100644
+  		if (imgp->ip_flags & IMGPF_INTERPRET && ndp->ni_vp) {
+  			AUDIT_ARG(vnpath, ndp->ni_vp, ARG_VNODE2);
+  		}
+-@@ -2381,6 +2399,7 @@ bad:
++@@ -3125,6 +3143,7 @@ bad:
+  	proc_transend(p, 0);
+  
+  bad_notrans:
+@@ -568,7 +568,7 @@ index 8bba078..21b7315 100644
+  	if (imgp->ip_strings) {
+  		execargs_free(imgp);
+  	}
+-@@ -5823,6 +5842,10 @@ bad:
++@@ -6724,6 +6743,10 @@ bad:
+   * Note:	The argument and environment vectors are user space pointers
+   *		to arrays of user space pointers.
+   */
+@@ -579,7 +579,7 @@ index 8bba078..21b7315 100644
+  __attribute__((noinline))
+  static int
+  exec_extract_strings(struct image_params *imgp)
+-@@ -5996,6 +6019,11 @@ exec_extract_strings(struct image_params *imgp)
++@@ -6897,6 +6920,11 @@ exec_extract_strings(struct image_params *imgp)
+  		imgp->ip_envc++;
+  	}
+  
+@@ -591,7 +591,7 @@ index 8bba078..21b7315 100644
+  	/* Save space for envv[] NULL terminator */
+  	if (imgp->ip_argspace < new_ptr_size) {
+  		error = E2BIG;
+-@@ -7013,8 +7041,903 @@ create_unix_stack(vm_map_t map, load_result_t* load_result,
++@@ -7940,8 +7968,903 @@ create_unix_stack(vm_map_t map, load_result_t* load_result,
+   *		word width of the kernel. Once the self-exec completes, the
+   *		initproc might be different.
+   */
+@@ -1496,7 +1496,7 @@ index 8bba078..21b7315 100644
+  {
+  	int retval[2];
+  	int error;
+-@@ -7086,7 +8009,7 @@ load_init_program_at_path(proc_t p, user_addr_t scratch_addr, const char* path)
++@@ -8013,7 +8936,7 @@ load_init_program_at_path(proc_t p, user_addr_t scratch_addr, const char* path)
+  	 */
+  	init_exec_args.fname = argv0;
+  	init_exec_args.argp = scratch_addr;
+@@ -1505,7 +1505,7 @@ index 8bba078..21b7315 100644
+  
+  	/*
+  	 * So that init task is set with uid,gid 0 token
+-@@ -7096,7 +8019,14 @@ load_init_program_at_path(proc_t p, user_addr_t scratch_addr, const char* path)
++@@ -8023,7 +8946,14 @@ load_init_program_at_path(proc_t p, user_addr_t scratch_addr, const char* path)
+  	 */
+  	set_security_token(p, proc_ucred_unsafe(p));
+  
+@@ -1521,7 +1521,7 @@ index 8bba078..21b7315 100644
+  }
+  
+  static const char * init_programs[] = {
+-@@ -7141,6 +8071,7 @@ static const char * init_programs[] = {
++@@ -8068,6 +8998,7 @@ static const char * init_programs[] = {
+  void
+  load_init_program(proc_t p)
+  {
+@@ -1529,10 +1529,10 @@ index 8bba078..21b7315 100644
+  	uint32_t i;
+  	int error;
+  	vm_map_t map = current_map();
+-@@ -7148,10 +8079,44 @@ load_init_program(proc_t p)
+- 	mach_vm_size_t map_page_size = vm_map_page_size(map);
++@@ -8081,10 +9012,44 @@ load_init_program(proc_t p)
+  
+- 	(void) mach_vm_allocate_kernel(map, &scratch_addr, map_page_size, VM_FLAGS_ANYWHERE, VM_KERN_MEMORY_NONE);
++ 	(void) mach_vm_allocate_kernel(map, &scratch_addr, map_page_size,
++ 	    VM_MAP_KERNEL_FLAGS_ANYWHERE());
+ +	user_addr_t init_envp = USER_ADDR_NULL;
+ +#if defined(XNU_OWNER_CACHE_MOUNT) && XNU_OWNER_CACHE_MOUNT
+ +	boot_progress_stage("SystemOS mount enter");
+@@ -1574,7 +1574,7 @@ index 8bba078..21b7315 100644
+  #if DEBUG || DEVELOPMENT
+  	/* Check for boot-arg suffix first */
+  	char launchd_suffix[64];
+-@@ -7162,7 +8127,7 @@ load_init_program(proc_t p)
++@@ -8095,7 +9060,7 @@ load_init_program(proc_t p)
+  
+  		if (is_release_suffix) {
+  			printf("load_init_program: attempting to load /sbin/launchd\n");
+@@ -1583,7 +1583,7 @@ index 8bba078..21b7315 100644
+  			if (!error) {
+  				return;
+  			}
+-@@ -7173,7 +8138,7 @@ load_init_program(proc_t p)
++@@ -8106,7 +9071,7 @@ load_init_program(proc_t p)
+  			strlcat(launchd_path, launchd_suffix, sizeof(launchd_path));
+  
+  			printf("load_init_program: attempting to load %s\n", launchd_path);
+@@ -1592,7 +1592,7 @@ index 8bba078..21b7315 100644
+  			if (!error) {
+  				return;
+  			} else if (error != ENOENT) {
+-@@ -7186,7 +8151,7 @@ load_init_program(proc_t p)
++@@ -8119,7 +9084,7 @@ load_init_program(proc_t p)
+  	error = ENOENT;
+  	for (i = 0; i < sizeof(init_programs) / sizeof(init_programs[0]); i++) {
+  		printf("load_init_program: attempting to load %s\n", init_programs[i]);
+@@ -1601,7 +1601,7 @@ index 8bba078..21b7315 100644
+  		if (!error) {
+  			return;
+  		} else if (error != ENOENT) {
+-@@ -7614,6 +8579,10 @@ process_signature(proc_t p, struct image_params *imgp)
++@@ -8579,6 +9544,10 @@ process_signature(proc_t p, struct image_params *imgp)
+  	proc_lock(p);
+  	proc_csflags_update(p, imgp->ip_csflags);
+  	proc_unlock(p);
+@@ -1612,7 +1612,7 @@ index 8bba078..21b7315 100644
+  
+  	/* Set the switch_protect flag on the map */
+  	if (proc_getcsflags(p) & (CS_HARD | CS_KILL)) {
+-@@ -7632,6 +8601,7 @@ process_signature(proc_t p, struct image_params *imgp)
++@@ -8597,6 +9566,7 @@ process_signature(proc_t p, struct image_params *imgp)
+  	 * approve of exec, kill and return immediately.
+  	 */
+  	if (imgp->ip_mac_return != 0) {
+@@ -1620,7 +1620,7 @@ index 8bba078..21b7315 100644
+  		KERNEL_DEBUG_CONSTANT(BSDDBG_CODE(DBG_BSD_PROC, BSD_PROC_EXITREASON_CREATE) | DBG_FUNC_NONE,
+  		    proc_getpid(p), OS_REASON_EXEC, EXEC_EXIT_REASON_SECURITY_POLICY, 0, 0);
+  		signature_failure_reason = os_reason_create(OS_REASON_EXEC, EXEC_EXIT_REASON_SECURITY_POLICY);
+-@@ -7650,8 +8620,17 @@ process_signature(proc_t p, struct image_params *imgp)
++@@ -8615,8 +9585,17 @@ process_signature(proc_t p, struct image_params *imgp)
+  	/* call the launch constraints hook */
+  	os_reason_t launch_constraint_reason;
+  	if ((error = mac_proc_check_launch_constraints(p, imgp, &launch_constraint_reason)) != 0) {
+@@ -1639,8 +1639,8 @@ index 8bba078..21b7315 100644
+ +		}
+  	}
+  
+- #if XNU_TARGET_OS_OSX
+-@@ -7695,6 +8674,9 @@ process_signature(proc_t p, struct image_params *imgp)
++ 	/*
++@@ -8674,6 +9653,9 @@ process_signature(proc_t p, struct image_params *imgp)
+  	}
+  #endif /* XNU_TARGET_OS_OSX */
+  
+@@ -1650,7 +1650,7 @@ index 8bba078..21b7315 100644
+  	/* If the code signature came through the image activation path, we skip the
+  	 * taskgated / externally attached path. */
+  	if (imgp->ip_csflags & CS_SIGNED) {
+-@@ -7706,7 +8688,14 @@ process_signature(proc_t p, struct image_params *imgp)
++@@ -8685,7 +9667,14 @@ process_signature(proc_t p, struct image_params *imgp)
+  	 * attached (likely, but not necessarily by a previous run through the taskgated
+  	 * path), or that will now be attached by taskgated. */
+  
+@@ -1665,7 +1665,7 @@ index 8bba078..21b7315 100644
+  	if (KERN_SUCCESS != kr || !IPC_PORT_VALID(port)) {
+  		error = 0;
+  		if (require_success) {
+-@@ -7726,7 +8715,14 @@ process_signature(proc_t p, struct image_params *imgp)
++@@ -8705,7 +9694,14 @@ process_signature(proc_t p, struct image_params *imgp)
+  	 * rpc call, taskgated died, mig server died etc.).
+  	 */
+  
+@@ -1680,7 +1680,7 @@ index 8bba078..21b7315 100644
+  	switch (kr) {
+  	case KERN_SUCCESS:
+  		error = 0;
+-@@ -7794,7 +8790,16 @@ done:
++@@ -8773,7 +9769,16 @@ done:
+  		 * state.
+  		 */
+  
+@@ -1697,7 +1697,7 @@ index 8bba078..21b7315 100644
+  	}
+  
+  	if (0 == error) {
+-@@ -7804,7 +8809,14 @@ done:
++@@ -8783,7 +9788,14 @@ done:
+  		 * but for the main thread the signature was not yet attached
+  		 * at that time.
+  		 */
+@@ -1712,7 +1712,7 @@ index 8bba078..21b7315 100644
+  
+  		if (kr != KERN_SUCCESS) {
+  			error = EINVAL;
+-@@ -7826,6 +8838,9 @@ done:
++@@ -8805,6 +9817,9 @@ done:
+  			    "'%s' with cdhash %s\n", p->p_name, cdhash_string);
+  		}
+  	} else {
+@@ -1722,7 +1722,7 @@ index 8bba078..21b7315 100644
+  		if (!unexpected_failure) {
+  			proc_csflags_set(p, CS_KILLED);
+  		}
+-@@ -7849,6 +8864,9 @@ done:
++@@ -8828,6 +9843,9 @@ done:
+  
+  	/* If we hit this, we likely would have leaked an exit reason */
+  	assert(signature_failure_reason == OS_REASON_NULL);
+@@ -1733,7 +1733,7 @@ index 8bba078..21b7315 100644
+  }
+  
+ diff --git a/bsd/kern/kern_exit.c b/bsd/kern/kern_exit.c
+-index 11a8212..a995668 100644
++index b5633e4..79b9bb4 100644
+ --- a/bsd/kern/kern_exit.c
+ +++ b/bsd/kern/kern_exit.c
+ @@ -1,3 +1,4 @@
+@@ -1741,7 +1741,7 @@ index 11a8212..a995668 100644
+  /*
+   * Copyright (c) 2000-2016 Apple Inc. All rights reserved.
+   *
+-@@ -1845,7 +1846,11 @@ proc_handle_critical_exit(proc_t p, int rv)
++@@ -1989,7 +1990,11 @@ proc_handle_critical_exit(proc_t p, int rv)
+  	}
+  
+  	const char *prefix_str;
+@@ -1753,7 +1753,7 @@ index 11a8212..a995668 100644
+  
+  	if (p == initproc) {
+  		if (strnstr(p->p_name, "preinit", sizeof(p->p_name))) {
+-@@ -1858,6 +1863,7 @@ proc_handle_critical_exit(proc_t p, int rv)
++@@ -2002,6 +2007,7 @@ proc_handle_critical_exit(proc_t p, int rv)
+  	} else {
+  		/* For processes that aren't launchd, just use the process name and pid */
+  		snprintf(prefix_str_buf, sizeof(prefix_str_buf), "%s[%d] exited", p->p_name, proc_getpid(p));
+@@ -1761,7 +1761,7 @@ index 11a8212..a995668 100644
+  		prefix_str = prefix_str_buf;
+  	}
+  
+-@@ -1876,6 +1882,9 @@ proc_handle_critical_exit(proc_t p, int rv)
++@@ -2021,6 +2027,9 @@ proc_handle_critical_exit(proc_t p, int rv)
+  	}
+  }
+  
+@@ -1771,7 +1771,7 @@ index 11a8212..a995668 100644
+  void
+  proc_prepareexit(proc_t p, int rv, boolean_t perf_notify)
+  {
+-@@ -1892,6 +1901,17 @@ proc_prepareexit(proc_t p, int rv, boolean_t perf_notify)
++@@ -2037,6 +2046,17 @@ proc_prepareexit(proc_t p, int rv, boolean_t perf_notify)
+  	task_t task = proc_task(p);
+  
+  
+@@ -1789,19 +1789,6 @@ index 11a8212..a995668 100644
+  	if (p->p_crash_behavior != 0 || p == initproc) {
+  		proc_handle_critical_exit(p, rv);
+  	}
+-diff --git a/bsd/kern/kern_memorystatus_freeze.c b/bsd/kern/kern_memorystatus_freeze.c
+-index ec5af2b..464f374 100644
+---- a/bsd/kern/kern_memorystatus_freeze.c
+-+++ b/bsd/kern/kern_memorystatus_freeze.c
+-@@ -133,7 +133,7 @@ SYSCTL_UINT(_kern, OID_AUTO, memorystatus_freeze_dynamic_thread_delay_enabled, C
+- #define FREEZE_APPS_IDLE_DELAY_MULTIPLIER_DEFAULT FREEZE_APPS_IDLE_DELAY_MULTIPLIER_FAST
+- unsigned int memorystatus_freeze_apps_idle_delay_multiplier = FREEZE_APPS_IDLE_DELAY_MULTIPLIER_DEFAULT;
+- 
+--#if (XNU_TARGET_OS_IOS && || XNU_TARGET_OS_WATCH
+-+#if XNU_TARGET_OS_IOS || XNU_TARGET_OS_WATCH
+- #define FREEZE_ENABLED_DEFAULT true
+- #else
+- #define FREEZE_ENABLED_DEFAULT false
+ diff --git a/bsd/kern/kern_priv.c b/bsd/kern/kern_priv.c
+ index 88adf2d..05e7679 100644
+ --- a/bsd/kern/kern_priv.c
+@@ -1824,21 +1811,21 @@ index 88adf2d..05e7679 100644
+  	 * We first evaluate policies that may deny the granting of
+  	 * privilege unilaterally.
+ diff --git a/bsd/kern/mach_loader.c b/bsd/kern/mach_loader.c
+-index 4435c16..665536f 100644
++index 2c16ff7..18cc33d 100644
+ --- a/bsd/kern/mach_loader.c
+ +++ b/bsd/kern/mach_loader.c
+-@@ -511,8 +511,12 @@ load_machfile(
+- 
++@@ -800,8 +800,12 @@ load_machfile(
++ 	int vm_map_pageshift = PAGE_SHIFT;
+  #if defined(__arm64__)
+  	if (result->is_64bit_addr) {
+ +#if !defined(APPLE_ARM64_ARCH_FAMILY) && !__ARM_16K_PG__
+-+		vm_map_set_page_shift(map, FOURK_PAGE_SHIFT);
+++		vm_map_pageshift = FOURK_PAGE_SHIFT;
+ +#else
+  		/* enforce 16KB alignment of VM map entries */
+- 		vm_map_set_page_shift(map, SIXTEENK_PAGE_SHIFT);
++ 		vm_map_pageshift = SIXTEENK_PAGE_SHIFT;
+ +#endif
+  	} else {
+- 		vm_map_set_page_shift(map, page_shift_user32);
++ 		vm_map_pageshift = (int)page_shift_user32;
+  	}
+ diff --git a/bsd/kern/sys_work_interval.c b/bsd/kern/sys_work_interval.c
+ index b544bf3..662bb00 100644
+@@ -1884,18 +1871,18 @@ index b544bf3..662bb00 100644
+  		/* thread already has a work interval */
+  		if (kret == KERN_FAILURE) {
+ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
+-index 62a450a..76c97a9 100644
++index 79bf0cb..83a8725 100644
+ --- a/bsd/kern/ubc_subr.c
+ +++ b/bsd/kern/ubc_subr.c
+-@@ -69,6 +69,7 @@
+- #include <kern/thread.h>
++@@ -70,6 +70,7 @@
+  #include <vm/pmap.h>
+- #include <vm/vm_kern.h>
++ #include <vm/vm_pageout.h>
++ #include <vm/vm_map.h>
+ +#include <vm/vm_map.h>
++ #include <vm/vm_upl.h>
++ #include <vm/vm_kern_xnu.h>
+  #include <vm/vm_protos.h> /* last */
+- 
+- #include <libkern/crypto/sha1.h>
+-@@ -108,6 +109,9 @@ static void ubc_cs_free(struct ubc_info *uip);
++@@ -103,6 +104,9 @@ static void ubc_cs_free(struct ubc_info *uip);
+  
+  static boolean_t ubc_cs_supports_multilevel_hash(struct cs_blob *blob);
+  static kern_return_t ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob);
+@@ -1905,7 +1892,7 @@ index 62a450a..76c97a9 100644
+  
+  ZONE_DEFINE_TYPE(ubc_info_zone, "ubc_info zone", struct ubc_info,
+      ZC_ZFREE_CLEARMEM);
+-@@ -371,7 +375,11 @@ cs_validate_codedirectory(const CS_CodeDirectory *cd, size_t length)
++@@ -366,7 +370,11 @@ cs_validate_codedirectory(const CS_CodeDirectory *cd, size_t length)
+  	if (ntohl(cd->magic) != CSMAGIC_CODEDIRECTORY) {
+  		return EBADEXEC;
+  	}
+@@ -1918,7 +1905,7 @@ index 62a450a..76c97a9 100644
+  		printf("disallowing unsupported code signature page shift: %u\n", cd->pageSize);
+  		return EBADEXEC;
+  	}
+-@@ -3925,6 +3933,13 @@ ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob)
++@@ -3954,6 +3962,13 @@ ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob)
+  static void
+  cs_blob_cleanup(struct cs_blob *blob)
+  {
+@@ -1932,7 +1919,7 @@ index 62a450a..76c97a9 100644
+  	if (blob->csb_entitlements != NULL) {
+  		amfi->OSEntitlements_invalidate(blob->csb_entitlements);
+  		osobject_release(blob->csb_entitlements);
+-@@ -4859,6 +4874,14 @@ ubc_cs_blob_add(
++@@ -4967,6 +4982,14 @@ ubc_cs_blob_add(
+  		goto out;
+  	}
+  
+@@ -1947,7 +1934,7 @@ index 62a450a..76c97a9 100644
+  	/*
+  	 * The vnode_lock, linked list traversal, and marking of the memory object as
+  	 * signed can all be blocking operations. Compute a PAC over the tmp_blob.
+-@@ -5726,6 +5749,146 @@ ubc_get_cs_mtime(
++@@ -5834,6 +5857,146 @@ ubc_get_cs_mtime(
+  
+  unsigned long cs_validate_page_no_hash = 0;
+  unsigned long cs_validate_page_bad_hash = 0;
+@@ -2094,7 +2081,7 @@ index 62a450a..76c97a9 100644
+  static boolean_t
+  cs_validate_hash(
+  	struct cs_blob          *blobs,
+-@@ -5749,6 +5912,7 @@ cs_validate_hash(
++@@ -5857,6 +6020,7 @@ cs_validate_hash(
+  	off_t                   codeLimit = 0;
+  	const char              *lower_bound, *upper_bound;
+  	vm_offset_t             kaddr, blob_addr;
+@@ -2102,7 +2089,7 @@ index 62a450a..76c97a9 100644
+  
+  	/* retrieve the expected hash */
+  	found_hash = FALSE;
+-@@ -5784,15 +5948,31 @@ cs_validate_hash(
++@@ -5892,15 +6056,31 @@ cs_validate_hash(
+  			if (hashtype->cs_digest_size > sizeof(actual_hash)) {
+  				panic("hash size too large");
+  			}
+@@ -2142,7 +2129,7 @@ index 62a450a..76c97a9 100644
+  			if (hash != NULL) {
+  				bcopy(hash, expected_hash, hashtype->cs_size);
+  				found_hash = TRUE;
+-@@ -5822,7 +6002,7 @@ cs_validate_hash(
++@@ -5930,7 +6110,7 @@ cs_validate_hash(
+  	} else {
+  		*tainted = 0;
+  
+@@ -2151,7 +2138,7 @@ index 62a450a..76c97a9 100644
+  		*bytes_processed = size;
+  
+  		const uint32_t *asha1, *esha1;
+-@@ -5888,6 +6068,172 @@ cs_validate_hash(
++@@ -5996,6 +6176,172 @@ cs_validate_hash(
+  	return validated;
+  }
+  
+@@ -2325,7 +2312,7 @@ index 62a450a..76c97a9 100644
+  cs_validate_range(
+  	struct vnode    *vp,
+ diff --git a/bsd/miscfs/bindfs/bind_vfsops.c b/bsd/miscfs/bindfs/bind_vfsops.c
+-index 412f9ec..4466a64 100644
++index 4d50604..199a91b 100644
+ --- a/bsd/miscfs/bindfs/bind_vfsops.c
+ +++ b/bsd/miscfs/bindfs/bind_vfsops.c
+ @@ -78,6 +78,8 @@
+@@ -2336,8 +2323,8 @@ index 412f9ec..4466a64 100644
+ +
+  #define BINDFS_ENTITLEMENT "com.apple.private.bindfs-allow"
+  
+- #define SIZEOF_MEMBER(type, member) (sizeof(((type *)0)->member))
+-@@ -139,8 +141,9 @@ bindfs_mount(struct mount * mp, __unused vnode_t devvp, user_addr_t user_data, v
++ static int
++@@ -136,8 +138,9 @@ bindfs_mount(struct mount * mp, __unused vnode_t devvp, user_addr_t user_data, v
+  		return ENOTSUP;
+  	}
+  
+@@ -2349,7 +2336,7 @@ index 412f9ec..4466a64 100644
+  		return EPERM;
+  	}
+  
+-@@ -230,6 +233,9 @@ bindfs_mount(struct mount * mp, __unused vnode_t devvp, user_addr_t user_data, v
++@@ -227,6 +230,9 @@ bindfs_mount(struct mount * mp, __unused vnode_t devvp, user_addr_t user_data, v
+  	sp->f_flags = flags;
+  
+  	xmp->bindm_flags = BINDM_CASEINSENSITIVE; /* default to case insensitive */
+@@ -2749,10 +2736,10 @@ index 5dbbbc6..6cbfce2 100644
+  	{ .opve_op = &vnop_remove_desc, .opve_impl = (VOPFUNC) err_remove }, /* remove */
+  	{ .opve_op = &vnop_link_desc, .opve_impl = (VOPFUNC) err_link }, /* link */
+ diff --git a/bsd/net/necp_client.c b/bsd/net/necp_client.c
+-index 74562d8..c5d1f29 100644
++index 37885ae..911cb25 100644
+ --- a/bsd/net/necp_client.c
+ +++ b/bsd/net/necp_client.c
+-@@ -68,7 +68,7 @@
++@@ -76,7 +76,7 @@
+  
+  #include <os/refcnt.h>
+  
+@@ -2775,12 +2762,12 @@ index 24fb244..91b2cf5 100755
+  if [ ! -x "${AVAILABILITY_PL}" ] ; then
+      echo "Unable to locate ${AVAILABILITY_PL} (or not executable)" >&2
+ diff --git a/bsd/sys/ubc_internal.h b/bsd/sys/ubc_internal.h
+-index ba319b5..92fe193 100644
++index 56f0444..923d38b 100644
+ --- a/bsd/sys/ubc_internal.h
+ +++ b/bsd/sys/ubc_internal.h
+-@@ -158,6 +158,13 @@ struct cs_blob {
+- 	void *XNU_PTRAUTH_SIGNED_PTR("cs_blob.csb_csm_obj") csb_csm_obj;
++@@ -162,6 +162,13 @@ struct cs_blob {
+  	bool csb_csm_managed;
++ 	uint32_t csb_csm_trust_level;
+  #endif
+ +
+ +	/* Native 4K authenticators derived only from fully verified original
+@@ -2793,10 +2780,10 @@ index ba319b5..92fe193 100644
+  
+  /*
+ diff --git a/bsd/vfs/vfs_attrlist.c b/bsd/vfs/vfs_attrlist.c
+-index 1bdd5b1..7aa4c34 100644
++index f83e29b..de5e05a 100644
+ --- a/bsd/vfs/vfs_attrlist.c
+ +++ b/bsd/vfs/vfs_attrlist.c
+-@@ -4191,6 +4191,9 @@ getattrlistbulk(proc_t p, struct getattrlistbulk_args *uap, int32_t *retval)
++@@ -4372,6 +4372,9 @@ getattrlistbulk(proc_t p, struct getattrlistbulk_args *uap, int32_t *retval)
+  
+  	FV_LOCK(fvdata);
+  
+@@ -2806,7 +2793,7 @@ index 1bdd5b1..7aa4c34 100644
+  	/*
+  	 * getattrlistbulk(2) maintains its offset in fv_offset. However
+  	 * if the offset in the file glob is set (or reset) to 0, the directory
+-@@ -4283,6 +4286,52 @@ getattrlistbulk(proc_t p, struct getattrlistbulk_args *uap, int32_t *retval)
++@@ -4464,6 +4467,52 @@ getattrlistbulk(proc_t p, struct getattrlistbulk_args *uap, int32_t *retval)
+  		ut->uu_flag &= ~UT_KERN_RAGE_VNODES;
+  	}
+  
+@@ -2860,7 +2847,7 @@ index 1bdd5b1..7aa4c34 100644
+  		fvdata->fv_offset = uio_offset(auio);
+  		fp->fp_glob->fg_offset = fvdata->fv_offset;
+ diff --git a/bsd/vfs/vfs_lookup.c b/bsd/vfs/vfs_lookup.c
+-index 3db098f..d17d08f 100644
++index b897c9c..2a73878 100644
+ --- a/bsd/vfs/vfs_lookup.c
+ +++ b/bsd/vfs/vfs_lookup.c
+ @@ -100,6 +100,33 @@
+@@ -2897,7 +2884,7 @@ index 3db098f..d17d08f 100644
+  /*
+   * The minimum volfs-style pathname is 9.
+   * Example:  "/.vol/1/2"
+-@@ -526,6 +553,9 @@ out_drop:
++@@ -794,6 +821,9 @@ out_drop:
+  		vnode_put(ndp->ni_vp);
+  	}
+  error_out:
+@@ -2907,7 +2894,7 @@ index 3db098f..d17d08f 100644
+  	if (startdir_with_usecount) {
+  		vnode_rele(startdir_with_usecount);
+  		startdir_with_usecount = NULLVP;
+-@@ -1509,7 +1539,16 @@ lookup_traverse_union(vnode_t dvp, vnode_t *new_dvp, vfs_context_t ctx)
++@@ -1885,7 +1915,16 @@ lookup_traverse_union(vnode_t dvp, vnode_t *new_dvp, vfs_context_t ctx)
+  	nd.ni_dvp = dvp->v_mount->mnt_vnodecovered;
+  	error = namei(&nd);
+  	if (error == 0) {
+@@ -2926,10 +2913,10 @@ index 3db098f..d17d08f 100644
+  	nameidone(&nd);
+  done:
+ diff --git a/bsd/vm/vm_unix.c b/bsd/vm/vm_unix.c
+-index 8696353..dcebcb8 100644
++index 64d187a..0168480 100644
+ --- a/bsd/vm/vm_unix.c
+ +++ b/bsd/vm/vm_unix.c
+-@@ -2225,6 +2225,65 @@ static void shared_region_map_and_slide_cleanup(
++@@ -1384,6 +1384,65 @@ static void shared_region_map_and_slide_cleanup(
+  	struct _sr_file_mappings *sr_file_mappings,
+  	struct vm_shared_region  *shared_region);
+  
+@@ -2995,7 +2982,7 @@ index 8696353..dcebcb8 100644
+  /*
+   * Setup part of _shared_region_map_and_slide().
+   * It had to be broken out of _shared_region_map_and_slide() to
+-@@ -2557,7 +2616,13 @@ after_root_check:
++@@ -1716,7 +1775,13 @@ after_root_check:
+  		 * is either on the root volume or in the preboot cryptex volume.
+  		 */
+  		assert(rdir_vp != NULL);
+@@ -3009,7 +2996,7 @@ index 8696353..dcebcb8 100644
+  			vnode_t preboot_vp = NULL;
+  #if XNU_TARGET_OS_OSX
+  #define PREBOOT_CRYPTEX_PATH "/System/Volumes/Preboot/Cryptexes"
+-@@ -2565,7 +2630,11 @@ after_root_check:
++@@ -1724,7 +1789,11 @@ after_root_check:
+  #define PREBOOT_CRYPTEX_PATH "/private/preboot/Cryptexes"
+  #endif
+  			error = vnode_lookup(PREBOOT_CRYPTEX_PATH, 0, &preboot_vp, vfs_context_current());
+@@ -3022,7 +3009,7 @@ index 8696353..dcebcb8 100644
+  				SHARED_REGION_TRACE_ERROR(
+  					("shared_region: %p [%d(%s)] map(%p:'%s'): "
+  					"not on process' root volume nor preboot volume\n",
+-@@ -2584,7 +2653,11 @@ after_root_check:
++@@ -1743,7 +1812,11 @@ after_root_check:
+  		}
+  #endif /* CONFIG_CSR */
+  
+@@ -3036,10 +3023,10 @@ index 8696353..dcebcb8 100644
+  			struct vnode *scdir_vp = NULL;
+  			for (expected_scdir_path = is_driverkit ? driverkit_scdir_path : scdir_path;
+ diff --git a/config/MASTER b/config/MASTER
+-index cbe6e15..abf9fe9 100644
++index 1b97480..192e99c 100644
+ --- a/config/MASTER
+ +++ b/config/MASTER
+-@@ -332,6 +332,8 @@ options		CONFIG_EXCLAVES			# <config_exclaves>
++@@ -328,6 +328,8 @@ options		CONFIG_EXCLAVES			# <config_exclaves>
+  # Compile XNU with PPL support.
+  options   CONFIG_PMAP_PPL			# <config_pmap_ppl>
+  
+@@ -3049,31 +3036,110 @@ index cbe6e15..abf9fe9 100644
+  options   NOS_ARM_PMAP			# <nos_arm_pmap>
+  
+ diff --git a/config/MASTER.arm64.bcm2837 b/config/MASTER.arm64.bcm2837
+-index 77b9dfe..a185cf4 100644
+---- a/config/MASTER.arm64.bcm2837
++new file mode 100644
++index 0000000..a185cf4
++--- /dev/null
+ +++ b/config/MASTER.arm64.bcm2837
+-@@ -16,7 +16,7 @@
+- #  Standard Apple OS Configurations:
+- #  -------- ----- -- ---------------
+- #
+--#  KERNEL_BASE =    [ arm64 config_pmap_ppl xsmall msgb_small config_embedded config_requires_u32_munging ARM_EXTRAS_BASE ]
++@@ -0,0 +1,97 @@
+++#
+++# Mach Operating System
+++# Copyright (c) 1986 Carnegie-Mellon University
+++# Copyright 2001-2018 Apple Inc.
+++#
+++# All rights reserved.  The CMU software License Agreement
+++# specifies the terms and conditions for use and redistribution.
+++#
+++######################################################################
+++#
+++#  Master Apple configuration file (see the master machine independent
+++#  configuration file for a description of the file format).
+++#
+++######################################################################
+++#
+++#  Standard Apple OS Configurations:
+++#  -------- ----- -- ---------------
+++#
+ +#  KERNEL_BASE =    [ arm64 config_pmap_ppl nos_arm_asm nos_arm_pmap xsmall msgb_small config_embedded config_requires_u32_munging ARM_EXTRAS_BASE ]
+- #  KERNEL_RELEASE = [ KERNEL_BASE ]
+- #  KERNEL_DEV =     [ KERNEL_BASE development mach_assert config_xnupost proc_ref_debug config_ext_paniclog ]
+- #  KERNEL_DEBUG =   [ KERNEL_BASE debug mach_assert config_xnupost config_waitq_stats config_workloop_debug config_ext_paniclog ]
+-@@ -50,8 +50,8 @@
+- #  LIBKERN_DEBUG =  [ LIBKERN_BASE iotracking ]
+- #  PERF_DBG_BASE =  [ mach_kdp config_serial_kdp kperf ]
+- #  PERF_DBG_RELEASE=[ PERF_DBG_BASE ist_kdebug ]
+--#  PERF_DBG_DEV =   [ PERF_DBG_BASE config_dtrace zleaks kdp_interactive_debugging alternate_debugger sched_hygiene_debug config_iotrace]
+--#  PERF_DBG_DEBUG = [ PERF_DBG_BASE config_dtrace zleaks kdp_interactive_debugging alternate_debugger sched_hygiene_debug config_iotrace]
+++#  KERNEL_RELEASE = [ KERNEL_BASE ]
+++#  KERNEL_DEV =     [ KERNEL_BASE development mach_assert config_xnupost proc_ref_debug config_ext_paniclog ]
+++#  KERNEL_DEBUG =   [ KERNEL_BASE debug mach_assert config_xnupost config_waitq_stats config_workloop_debug config_ext_paniclog ]
+++#  BSD_BASE =       [ mach_bsd psynch config_proc_uuid_policy config_personas ]
+++#  BSD_RELEASE =    [ BSD_BASE no_printf_str no_kprintf_str secure_kernel ]
+++#  BSD_DEV =        [ BSD_BASE config_netboot config_imageboot config_coredump pgo config_vnguard ]
+++#  BSD_DEBUG =      [ BSD_BASE config_netboot config_imageboot config_coredump pgo config_vnguard ]
+++#  FILESYS_BASE =   [ devfs fifo fs_compression config_protect config_mnt_rootsnap config_fse routefs namedstreams bindfs]
+++#  FILESYS_RELEASE= [ FILESYS_BASE ]
+++#  FILESYS_DEV =    [ FILESYS_BASE config_union_mounts fdesc ]
+++#  FILESYS_DEBUG =  [ FILESYS_BASE config_union_mounts fdesc ]
+++#  NFS_DEV =        [ nfsserver ]
+++#  SKYWALK_BASE =   [ skywalk config_nexus_user_pipe config_nexus_kernel_pipe config_nexus_monitor config_nexus_flowswitch config_nexus_netif ]
+++#  SKYWALK_RELEASE = [ SKYWALK_BASE ]
+++#  SKYWALK_DEV =    [ SKYWALK_BASE ]
+++#  SKYWALK_DEBUG =  [ SKYWALK_BASE ]
+++#  NETWORKING =     [ inet bpfilter if_bridge traffic_mgt dummynet ah_all_crypto if_fake if_redirect ]
+++#  NETWORKING_RELEASE = [ NETWORKING ]
+++#  NETWORKING_DEV = [ NETWORKING_RELEASE packet_mangler if_headless kctl_test ]
+++#  NETWORKING_DEBUG = [ NETWORKING_DEV ]
+++#  VPN =            [ ipsec flow_divert necp content_filter ]
+++#  PF =             [ pf ]
+++#  MULTIPATH =      [ multipath mptcp ]
+++#  IOKIT_BASE =     [ iokit iokitcpp no_kextd no_kernel_hid config_sleep ]
+++#  IOKIT_RELEASE =  [ IOKIT_BASE ]
+++#  IOKIT_DEV =      [ IOKIT_BASE iokitstats iotracking ]
+++#  IOKIT_DEBUG =    [ IOKIT_BASE iokitstats iotracking]
+++#  LIBKERN_BASE =   [ libkerncpp config_blocks config_kec_fips zlib crypto_sha2 ]
+++#  LIBKERN_RELEASE =[ LIBKERN_BASE ]
+++#  LIBKERN_DEV =    [ LIBKERN_BASE iotracking ]
+++#  LIBKERN_DEBUG =  [ LIBKERN_BASE iotracking ]
+++#  PERF_DBG_BASE =  [ mach_kdp config_serial_kdp kperf ]
+++#  PERF_DBG_RELEASE=[ PERF_DBG_BASE ist_kdebug ]
+ +#  PERF_DBG_DEV =   [ PERF_DBG_BASE config_dtrace zleaks kdp_interactive_debugging alternate_debugger config_iotrace]
+ +#  PERF_DBG_DEBUG = [ PERF_DBG_BASE config_dtrace zleaks kdp_interactive_debugging alternate_debugger config_iotrace]
+- #  MACH_BASE =      [ mach config_ecc_logging vc_progress_white importance_inheritance config_atm config_coalitions config_iosched config_library_validation config_sysdiagnose config_telemetry config_mach_bridge_recv_time config_quiesce_counter config_service_port_info ]
+- #  MACH_RELEASE =   [ MACH_BASE config_skip_precise_user_kernel_time debugger_for_zone_info ]
+- #  MACH_DEV =       [ MACH_BASE config_io_accounting importance_trace ]
+++#  MACH_BASE =      [ mach config_ecc_logging vc_progress_white importance_inheritance config_atm config_coalitions config_iosched config_library_validation config_sysdiagnose config_telemetry config_mach_bridge_recv_time config_quiesce_counter config_service_port_info ]
+++#  MACH_RELEASE =   [ MACH_BASE config_skip_precise_user_kernel_time debugger_for_zone_info ]
+++#  MACH_DEV =       [ MACH_BASE config_io_accounting importance_trace ]
+++#  MACH_DEBUG =     [ MACH_BASE config_io_accounting importance_trace importance_debug ]
+++#  SCHED_BASE =     [ config_sched_traditional config_sched_multiq config_sched_deferred_ast config_clutch config_taskwatch ]
+++#  SCHED_RELEASE =  [ SCHED_BASE ]
+++#  SCHED_DEV =      [ SCHED_BASE ]
+++#  SCHED_DEBUG =    [ SCHED_BASE config_sched_grrr config_sched_proto ]
+++#  VM_BASE =        [ vm_pressure_events jetsam freeze memorystatus config_code_decryption phantom_cache config_secluded_memory config_cs_validation_bitmap ]
+++#  VM_RELEASE =     [ VM_BASE ]
+++#  VM_DEV =         [ VM_BASE dynamic_codesigning ubsan_minimal pgzalloc ]
+++#  VM_DEBUG =       [ VM_BASE dynamic_codesigning ubsan_minimal pgzalloc ]
+++#  VM_KASAN =       [ VM_BASE dynamic_codesigning config_kasan config_ubsan config_kcov config_ksancov kernel_tagging kernel_tbi]
+++#  SECURITY_BASE =     [ config_macf kernel_integrity config_secure_bsd_root ]
+++#  SECURITY_RELEASE = [ SECURITY_BASE ]
+++#  SECURITY_DEV =     [ SECURITY_BASE config_setuid config_kas_info ]
+++#  SECURITY_DEBUG =   [ SECURITY_BASE config_setuid config_kas_info ]
+++#  BASE =           [ MULTIPATH PF VPN ]
+++#  RELEASE =        [ BASE KERNEL_RELEASE BSD_RELEASE FILESYS_RELEASE             SKYWALK_RELEASE NETWORKING_RELEASE IOKIT_RELEASE LIBKERN_RELEASE PERF_DBG_RELEASE MACH_RELEASE SCHED_RELEASE VM_RELEASE SECURITY_RELEASE ]
+++#  DEVELOPMENT =    [ BASE KERNEL_DEV     BSD_DEV     FILESYS_DEV     NFS_DEV     SKYWALK_DEV     NETWORKING_DEV     IOKIT_DEV     LIBKERN_DEV     PERF_DBG_DEV     MACH_DEV     SCHED_DEV     VM_DEV     SECURITY_DEV     ]
+++#  DEBUG =          [ BASE KERNEL_DEBUG   BSD_DEBUG   FILESYS_DEBUG               SKYWALK_DEBUG   NETWORKING_DEBUG   IOKIT_DEBUG   LIBKERN_DEBUG   PERF_DBG_DEBUG   MACH_DEBUG   SCHED_DEBUG   VM_DEBUG   SECURITY_DEBUG   ]
+++#  KASAN =          [ BASE KERNEL_DEV     BSD_DEV     FILESYS_DEV     NFS_DEV     SKYWALK_DEV     NETWORKING_DEV     IOKIT_DEV     LIBKERN_DEV     PERF_DBG_DEV     MACH_DEV     SCHED_DEV     VM_KASAN   SECURITY_DEV     ]
+++#
+++######################################################################
+++#
+++machine		"arm64"						# <arm64>
+++
+++makeoptions	OSFMK_MACHINE = "arm64"				# <mach>
+++
+++options		COUNT_SYSCALLS		# count bsd system calls 	# <countcalls>
+++options     TRASH_VFP_ON_SAVE   # <debug,trash_vfp>
+++options		ALTERNATE_DEBUGGER	# <alternate_debugger>
+++
+++options   CONFIG_VNODES=1024		# <xsmall>
+++
+++options   CONFIG_FREEZE_SUSPENDED_MIN=4		# <xsmall>
+++
+++options	  CONFIG_MACH_APPROXIMATE_TIME
+++
+++options   CONFIG_KERNEL_INTEGRITY		# <kernel_integrity>
+++options   CONFIG_UBSAN_MINIMAL		# <ubsan_minimal>
+++options   CONFIG_KERNEL_TBI	# <kernel_tbi>
+++options   CONFIG_KERNEL_TAGGING		# <kernel_tagging>
+ diff --git a/iokit/Kernel/IOMemoryDescriptor.cpp b/iokit/Kernel/IOMemoryDescriptor.cpp
+-index 65955af..7cf41e4 100644
++index 779de89..cc2c1af 100644
+ --- a/iokit/Kernel/IOMemoryDescriptor.cpp
+ +++ b/iokit/Kernel/IOMemoryDescriptor.cpp
+ @@ -33,6 +33,10 @@
+@@ -3087,7 +3153,7 @@ index 65955af..7cf41e4 100644
+  #include <IOKit/IOMapper.h>
+  #include <IOKit/IODMACommand.h>
+  #include <IOKit/IOKitKeysPrivate.h>
+-@@ -5236,7 +5240,7 @@ IOMemoryDescriptor::populateDevicePager(
++@@ -5601,7 +5605,7 @@ IOMemoryDescriptor::populateDevicePager(
+  			break;
+  		}
+  
+@@ -3097,10 +3163,10 @@ index 65955af..7cf41e4 100644
+  		    && pmap_has_managed_page((ppnum_t) atop_64(physAddr), (ppnum_t) atop_64(physAddr + segLen - 1))) {
+  			OSReportWithBacktrace("IOMemoryDescriptor physical with managed page 0x%qx:0x%qx",
+ diff --git a/iokit/Kernel/IOService.cpp b/iokit/Kernel/IOService.cpp
+-index 4903e7d..c22edff 100644
++index 6824ed8..5e28090 100644
+ --- a/iokit/Kernel/IOService.cpp
+ +++ b/iokit/Kernel/IOService.cpp
+-@@ -5257,14 +5257,16 @@ IOService::setRootMedia(IOService * root)
++@@ -5448,14 +5448,16 @@ IOService::setRootMedia(IOService * root)
+  	const OSMetaClass * ioblockstoragedriverClass;
+  	bool unhide;
+  
+@@ -3124,10 +3190,10 @@ index 4903e7d..c22edff 100644
+  
+  	LOCKWRITENOTIFY();
+ diff --git a/iokit/Kernel/IOUserClient.cpp b/iokit/Kernel/IOUserClient.cpp
+-index ad633d5..c1c3a9c 100644
++index e3c0911..0d9c70a 100644
+ --- a/iokit/Kernel/IOUserClient.cpp
+ +++ b/iokit/Kernel/IOUserClient.cpp
+-@@ -4053,6 +4053,7 @@ is_io_registry_entry_get_property_bin(
++@@ -4101,6 +4101,7 @@ is_io_registry_entry_get_property_bin(
+  }
+  
+  
+@@ -3135,7 +3201,7 @@ index ad633d5..c1c3a9c 100644
+  /* Routine io_registry_entry_set_properties */
+  kern_return_t
+  is_io_registry_entry_set_properties
+-@@ -4088,7 +4089,10 @@ is_io_registry_entry_set_properties
++@@ -4136,7 +4137,10 @@ is_io_registry_entry_set_properties
+  			res = kIOReturnBadArgument;
+  		}
+  #if CONFIG_MACF
+@@ -3147,7 +3213,7 @@ index ad633d5..c1c3a9c 100644
+  		    registry_entry, obj)) {
+  			res = kIOReturnNotPermitted;
+  		}
+-@@ -4325,6 +4329,36 @@ is_io_service_set_authorization_id(
++@@ -4373,6 +4377,36 @@ is_io_service_set_authorization_id(
+  }
+  
+  /* Routine io_service_open_ndr */
+@@ -3184,7 +3250,7 @@ index ad633d5..c1c3a9c 100644
+  kern_return_t
+  is_io_service_open_extended(
+  	io_object_t _service,
+-@@ -4353,7 +4387,7 @@ is_io_service_open_extended(
++@@ -4401,7 +4435,7 @@ is_io_service_open_extended(
+  	}
+  
+  #if CONFIG_MACF
+@@ -3193,7 +3259,7 @@ index ad633d5..c1c3a9c 100644
+  		return kIOReturnNotPermitted;
+  	}
+  #endif
+-@@ -4512,7 +4546,9 @@ is_io_service_open_extended(
++@@ -4560,7 +4594,9 @@ is_io_service_open_extended(
+  				res = kIOReturnNotPrivileged;
+  			}
+  #if CONFIG_MACF
+@@ -3204,7 +3270,7 @@ index ad633d5..c1c3a9c 100644
+  				IOLog("IOUC %s failed MACF in process %s\n",
+  				    client->getMetaClass()->getClassName(), creatorNameCStr);
+  				res = kIOReturnNotPermitted;
+-@@ -4520,6 +4556,7 @@ is_io_service_open_extended(
++@@ -4568,6 +4604,7 @@ is_io_service_open_extended(
+  #endif
+  
+  			if ((kIOReturnSuccess == res)
+@@ -3212,7 +3278,7 @@ index ad633d5..c1c3a9c 100644
+  			    && gIOUCFilterCallbacks
+  			    && gIOUCFilterCallbacks->io_filter_resolver) {
+  				io_filter_policy_t filterPolicy;
+-@@ -6693,3 +6730,66 @@ OSMetaClassDefineReservedUnused(IOUserClient2022, 0);
++@@ -6850,3 +6887,66 @@ OSMetaClassDefineReservedUnused(IOUserClient2022, 0);
+  OSMetaClassDefineReservedUnused(IOUserClient2022, 1);
+  OSMetaClassDefineReservedUnused(IOUserClient2022, 2);
+  OSMetaClassDefineReservedUnused(IOUserClient2022, 3);
+@@ -3357,10 +3423,10 @@ index 559a9db..2f374b7 100644
+ +#endif
+      ")";
+ diff --git a/iokit/bsddev/IOKitBSDInit.cpp b/iokit/bsddev/IOKitBSDInit.cpp
+-index 92142f7..67ea6a8 100644
++index 2bbd161..2b49e3c 100644
+ --- a/iokit/bsddev/IOKitBSDInit.cpp
+ +++ b/iokit/bsddev/IOKitBSDInit.cpp
+-@@ -566,6 +566,69 @@ IOGetBootManifestHash(char *hash_data, size_t *hash_data_size)
++@@ -572,6 +572,69 @@ IOGetBootManifestHash(char *hash_data, size_t *hash_data_size)
+  	return result;
+  }
+  
+@@ -3431,10 +3497,10 @@ index 92142f7..67ea6a8 100644
+   * Set NVRAM to boot into the right flavor of Recovery,
+   * optionally passing a UUID of a volume that failed to boot.
+ diff --git a/iokit/conf/Makefile.template b/iokit/conf/Makefile.template
+-index 2b3b974..c300580 100644
++index 1a2bbeb..53ede01 100644
+ --- a/iokit/conf/Makefile.template
+ +++ b/iokit/conf/Makefile.template
+-@@ -209,7 +209,7 @@ $(COBJS): .CFLAGS
++@@ -211,7 +211,7 @@ $(COBJS): .CFLAGS
+  	$(_v)$(REPLACECONTENTS) $@ $(KCC) $(CFLAGS) $(INCFLAGS)
+  $(CXXOBJS): .CXXFLAGS
+  .CXXFLAGS: ALWAYS
+@@ -3444,10 +3510,10 @@ index 2b3b974..c300580 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/libkern/c++/OSKext.cpp b/libkern/c++/OSKext.cpp
+-index becc2f5..411850b 100644
++index 186c3a9..c3aef9b 100644
+ --- a/libkern/c++/OSKext.cpp
+ +++ b/libkern/c++/OSKext.cpp
+-@@ -73,6 +73,11 @@ extern "C" {
++@@ -75,6 +75,11 @@ extern "C" {
+  
+  #include <libkern/OSKextLibPrivate.h>
+  #include <libkern/c++/OSKext.h>
+@@ -3459,7 +3525,7 @@ index becc2f5..411850b 100644
+  #include <libkern/c++/OSLib.h>
+  
+  #include <IOKit/IOLib.h>
+-@@ -8448,6 +8453,43 @@ OSKext::start(bool startDependenciesFlag)
++@@ -8478,6 +8483,43 @@ OSKext::start(bool startDependenciesFlag)
+  		result = startfunc(kmod_info, kmodStartData);
+  	}
+  
+@@ -3504,7 +3570,7 @@ index becc2f5..411850b 100644
+  
+  	/* On success overlap the setting of started/starting. On failure just
+ diff --git a/libkern/conf/Makefile.template b/libkern/conf/Makefile.template
+-index f0c8a72..c382184 100644
++index 6ef0911..fcf0a19 100644
+ --- a/libkern/conf/Makefile.template
+ +++ b/libkern/conf/Makefile.template
+ @@ -144,7 +144,7 @@ $(COBJS): .CFLAGS
+@@ -3517,7 +3583,7 @@ index f0c8a72..c382184 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/libsa/conf/Makefile.template b/libsa/conf/Makefile.template
+-index b20de6a..5a21d5d 100644
++index 3534454..323c3a3 100644
+ --- a/libsa/conf/Makefile.template
+ +++ b/libsa/conf/Makefile.template
+ @@ -59,7 +59,7 @@ $(COBJS): .CFLAGS
+@@ -3530,35 +3596,33 @@ index b20de6a..5a21d5d 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/makedefs/MakeInc.def b/makedefs/MakeInc.def
+-index c66add1..3e1121d 100644
++index e37762b..e726eda 100644
+ --- a/makedefs/MakeInc.def
+ +++ b/makedefs/MakeInc.def
+-@@ -667,7 +667,8 @@ LDFLAGS_KERNEL_GEN = \
++@@ -912,7 +912,8 @@ LDFLAGS_KERNEL_GEN = \
+  	-Wl,-headerpad,152
+  
+  # LDFLAGS_KERNEL_SDK	= -L$(SDKROOT)/usr/local/lib/kernel -lfirehose_kernel
+ -LDFLAGS_KERNEL_SDK	= -L$(SDKROOT)/usr/local/lib/kernel -L$(SDKROOT)/usr/local/lib/kernel/platform
+ +export KERNEL_SDKROOT ?= $(SDKROOT)
+ +LDFLAGS_KERNEL_SDK	= -L$(KERNEL_SDKROOT)/usr/local/lib/kernel -L$(KERNEL_SDKROOT)/usr/local/lib/kernel/platform
+- 
+- LDFLAGS_KERNEL_RELEASE	=
+- LDFLAGS_KERNEL_DEVELOPMENT =
+-@@ -911,8 +912,8 @@ INCFLAGS_IMPORT	= $(patsubst %, -I$(OBJROOT)/EXPORT_HDRS/%, $(COMPONENT_IMPORT_L
++ ifneq ($(KDKROOT),)
++ LDFLAGS_KERNEL_SDK     += -L$(KDKROOT)/usr/local/lib/kernel/platform
++ endif
++@@ -1227,7 +1228,7 @@ INCFLAGS_IMPORT	= $(patsubst %, -I$(OBJROOT)/EXPORT_HDRS/%, $(COMPONENT_IMPORT_L
+  INCFLAGS_EXTERN	= -I$(SRCROOT)/EXTERNAL_HEADERS
+  INCFLAGS_GEN	= -I$(SRCROOT)/$(COMPONENT) -I$(OBJROOT)/EXPORT_HDRS/$(COMPONENT)
+  INCFLAGS_LOCAL	= -I.
+--INCFLAGS_SDK	= -I$(SDKROOT)/usr/local/include/kernel
+--INCFLAGS_PLATFORM = -I$(SDKROOT)/$(KPINCDIR)/platform
+-+INCFLAGS_SDK	= -I$(KERNEL_SDKROOT)/usr/local/include/kernel -I$(KERNEL_SDKROOT)/usr/local/include
+-+INCFLAGS_PLATFORM = -I$(KERNEL_SDKROOT)/$(KPINCDIR)/platform
+- 
+- INCFLAGS	= $(INCFLAGS_LOCAL) $(INCFLAGS_GEN) $(INCFLAGS_IMPORT) $(INCFLAGS_EXTERN) $(INCFLAGS_MAKEFILE) $(INCFLAGS_SDK) $(INCFLAGS_PLATFORM)
+- 
++-INCFLAGS_SDK    = -I$(SDKROOT)/usr/local/include/kernel -I$(SDKROOT)/usr/local/include/iBoot -I$(SDKROOT)/$(KPINCDIR)/AppleFeatures
+++INCFLAGS_SDK    = -I$(KERNEL_SDKROOT)/usr/local/include/kernel -I$(KERNEL_SDKROOT)/usr/local/include -I$(KERNEL_SDKROOT)/usr/local/include/iBoot -I$(SDKROOT)/$(KPINCDIR)/AppleFeatures
++ INCFLAGS_PLATFORM = -I$(SDKROOT)/$(KPINCDIR)/platform
++ ifneq ($(KDKROOT),)
++ INCFLAGS_SDK   += -I$(KDKROOT)/$(KPINCDIR) -I$(KDKROOT)/System/Library/KernelSupport
+ diff --git a/makedefs/MakeInc.kernel b/makedefs/MakeInc.kernel
+-index e181436..f3532bd 100644
++index d34009a..370e374 100644
+ --- a/makedefs/MakeInc.kernel
+ +++ b/makedefs/MakeInc.kernel
+-@@ -187,6 +187,9 @@ $(TARGET)/lib$(KERNEL_FILE_NAME).a: $(addprefix $(TARGET)/,$(foreach component,$
++@@ -188,6 +188,9 @@ $(TARGET)/lib$(KERNEL_FILE_NAME).a: $(addprefix $(TARGET)/,$(foreach component,$
+  	$(_v)$(LN) $(call function_convert_build_config_to_objdir,$(CURRENT_BUILD_CONFIG))/lib$(KERNEL_FILE_NAME).a $(OBJROOT)/lib$(KERNEL_FILE_NAME).a
+  endif
+  
+@@ -3569,15 +3633,15 @@ index e181436..f3532bd 100644
+  ifeq ($(PRE_LTO),1)
+  	@$(LOG_LTO) "$(@F)"
+ diff --git a/osfmk/arm/arm_init.c b/osfmk/arm/arm_init.c
+-index 8fe43b6..7187c15 100644
++index 6690846..72d3561 100644
+ --- a/osfmk/arm/arm_init.c
+ +++ b/osfmk/arm/arm_init.c
+ @@ -1,3 +1,4 @@
+ +#include <kern/boot_progress.h>
+  /*
+-  * Copyright (c) 2007-2021 Apple Inc. All rights reserved.
++  * Copyright (c) 2007-2024 Apple Inc. All rights reserved.
+   *
+-@@ -369,6 +370,7 @@ arm_init(
++@@ -376,6 +377,7 @@ arm_init(
+  #endif /* defined(HAS_APPLE_PAC) */
+  
+  	PE_init_platform(FALSE, args); /* Get platform expert set up */
+@@ -3585,7 +3649,7 @@ index 8fe43b6..7187c15 100644
+  
+  #if __arm64__
+  	configure_timer_apple_regs();
+-@@ -399,6 +401,10 @@ arm_init(
++@@ -422,6 +424,10 @@ arm_init(
+  
+  
+  	{
+@@ -3596,7 +3660,7 @@ index 8fe43b6..7187c15 100644
+  		/*
+  		 * Select the advertised kernel page size.
+  		 */
+-@@ -417,8 +423,14 @@ arm_init(
++@@ -440,8 +446,14 @@ arm_init(
+  			PAGE_SHIFT_CONST = ARM_PGSHIFT;
+  		}
+  
+@@ -3611,9 +3675,9 @@ index 8fe43b6..7187c15 100644
+  #ifdef  APPLETYPHOON
+  		if (PE_parse_boot_argn("cpus_defeatures", &cpus_defeatures, sizeof(cpus_defeatures))) {
+  			if ((cpus_defeatures & 0xF) != 0) {
+-@@ -519,7 +531,9 @@ arm_init(
+- 	__builtin_arm_wsr("pan", 1);
+- #endif  /* __ARM_PAN_AVAILABLE__ */
++@@ -569,7 +581,9 @@ arm_init(
++ 	gDramSize = *dram_size;
++ 	pmap_first_pnum = (ppnum_t)atop(gDramBase);
+  
+ +	boot_progress_stage("arm_vm_init enter");
+  	arm_vm_init(xmaxmem, args);
+@@ -3622,10 +3686,10 @@ index 8fe43b6..7187c15 100644
+  	if (debug_boot_arg) {
+  		patch_low_glo();
+ diff --git a/osfmk/arm/commpage/commpage.c b/osfmk/arm/commpage/commpage.c
+-index 896a7c8..315ecea 100644
++index 2984663..1f672e9 100644
+ --- a/osfmk/arm/commpage/commpage.c
+ +++ b/osfmk/arm/commpage/commpage.c
+-@@ -185,8 +185,13 @@ commpage_populate(void)
++@@ -154,8 +154,13 @@ commpage_populate(void)
+  #if __arm64__
+  	*((uint8_t*)(_COMM_PAGE_USER_PAGE_SHIFT_32_LEGACY + _COMM_PAGE_RW_OFFSET)) = (uint8_t) page_shift_user32;
+  	*((uint8_t*)(_COMM_PAGE_USER_PAGE_SHIFT_32 + _COMM_PAGE_RO_OFFSET)) = (uint8_t) page_shift_user32;
+@@ -3640,7 +3704,7 @@ index 896a7c8..315ecea 100644
+  
+  	commpage_update_timebase();
+ diff --git a/osfmk/arm/pmap/pmap.c b/osfmk/arm/pmap/pmap.c
+-index 7db00b6..7b8ccd4 100644
++index 19e7e67..38714df 100644
+ --- a/osfmk/arm/pmap/pmap.c
+ +++ b/osfmk/arm/pmap/pmap.c
+ @@ -84,8 +84,12 @@
+@@ -3654,9 +3718,9 @@ index 7db00b6..7b8ccd4 100644
+  #include <arm64/ppl/uat.h>
+ +#endif
+  
+- #if defined(KERNEL_INTEGRITY_KTRR) || defined(KERNEL_INTEGRITY_CTRR)
++ #if defined(KERNEL_INTEGRITY_KTRR) || defined(KERNEL_INTEGRITY_CTRR) || defined(KERNEL_INTEGRITY_PV_CTRR)
+  #include <arm64/amcc_rorgn.h>
+-@@ -883,6 +887,8 @@ PMAP_SUPPORT_PROTOTYPES(
++@@ -922,6 +926,8 @@ PMAP_SUPPORT_PROTOTYPES(
+  	vm_prot_t allow_mode,
+  	int options), ARM_FORCE_FAST_FAULT_INDEX);
+  
+@@ -3665,25 +3729,7 @@ index 7db00b6..7b8ccd4 100644
+  MARK_AS_PMAP_TEXT static boolean_t
+  arm_force_fast_fault_with_flush_range(
+  	ppnum_t ppnum,
+-@@ -2267,13 +2273,17 @@ pmap_bootstrap(
+- 	/**
+- 	 * Bootstrap any necessary UAT data structures and values needed from the device tree.
+- 	 */
+-+#if XNU_MONITOR_UAT_PPL
+- 	uat_bootstrap();
+-+#endif
+- 
+- 
+- 	/**
+- 	 * Bootstrap any necessary SART data structures and values needed from the device tree.
+- 	 */
+-+#if XNU_MONITOR_ANS2_SART
+- 	sart_bootstrap();
+-+#endif
+- 
+- 	/**
+- 	 * Don't make any assumptions about the alignment of avail_start before this
+-@@ -4809,13 +4819,13 @@ pmap_page_protect_options_with_flush_range(
++@@ -4947,13 +4953,13 @@ pmap_page_protect_options_with_flush_range(
+  		if (pvh_ptep_is_iommu(pte_p)) {
+  #if XNU_MONITOR
+  			if (__improbable(pvh_flags & PVH_FLAG_LOCKDOWN_MASK)) {
+@@ -3701,7 +3747,7 @@ index 7db00b6..7b8ccd4 100644
+  			}
+  			goto protect_skip_pve_pass1;
+  		}
+-@@ -7053,7 +7063,9 @@ void
++@@ -7235,7 +7241,9 @@ void
+  pmap_sync_page_attributes_phys(
+  	ppnum_t pp)
+  {
+@@ -3712,7 +3758,7 @@ index 7db00b6..7b8ccd4 100644
+  }
+  
+  #if CONFIG_COREDUMP
+-@@ -12026,6 +12038,7 @@ pmap_unpin_kernel_pages(vm_offset_t kva __unused, size_t nbytes __unused)
++@@ -12237,6 +12245,7 @@ pmap_unpin_kernel_pages(vm_offset_t kva __unused, size_t nbytes __unused)
+  #endif /* !XNU_MONITOR */
+  
+  
+@@ -3720,7 +3766,7 @@ index 7db00b6..7b8ccd4 100644
+  MARK_AS_PMAP_TEXT static inline void
+  pmap_cs_lockdown_pages(vm_address_t kva, vm_size_t size, bool ppl_writable)
+  {
+-@@ -12046,6 +12059,8 @@ pmap_cs_unlockdown_pages(vm_address_t kva, vm_size_t size, bool ppl_writable)
++@@ -12257,6 +12266,8 @@ pmap_cs_unlockdown_pages(vm_address_t kva, vm_size_t size, bool ppl_writable)
+  #endif
+  }
+  
+@@ -3730,7 +3776,7 @@ index 7db00b6..7b8ccd4 100644
+   * Perform basic validation checks on the destination only and
+   * corresponding offset/sizes prior to writing to a read only allocation.
+ diff --git a/osfmk/arm/pmap/pmap.h b/osfmk/arm/pmap/pmap.h
+-index 5eb664c..3f59f6b 100644
++index f9e841f..7ebb6ac 100644
+ --- a/osfmk/arm/pmap/pmap.h
+ +++ b/osfmk/arm/pmap/pmap.h
+ @@ -115,6 +115,11 @@
+@@ -3745,20 +3791,20 @@ index 5eb664c..3f59f6b 100644
+  #else /* defined(ARM_LARGE_MEMORY) */
+  #define BOOTSTRAP_TABLE_SIZE (ARM_PGBYTES * 8)
+  #endif /* defined(ARM_LARGE_MEMORY) */
+-@@ -473,7 +478,7 @@ struct pmap {
+- #if HAS_APPLE_PAC
+- 	bool disable_jop;
++@@ -428,7 +433,7 @@ struct pmap {
++ 	/* Whether the pmap is used for Rosetta. */
++ 	bool is_rosetta;
+  #else
+ -	bool reserved10;
+ +	bool reserved13;
+- #endif /* HAS_APPLE_PAC */
++ #endif /* defined(CONFIG_ROSETTA) */
+  
+- 	bool reserved11;
++ #if DEVELOPMENT || DEBUG
+ diff --git a/osfmk/arm64/arm_vm_init.c b/osfmk/arm64/arm_vm_init.c
+-index 985370e..a688021 100644
++index 756af52..0ac4b57 100644
+ --- a/osfmk/arm64/arm_vm_init.c
+ +++ b/osfmk/arm64/arm_vm_init.c
+-@@ -2150,7 +2150,9 @@ arm_vm_init(uint64_t memory_size, boot_args * args)
++@@ -2164,7 +2164,9 @@ arm_vm_init(uint64_t memory_size, boot_args * args)
+  	arm_vm_physmap_init(args);
+  	set_mmu_ttb_alternate(cpu_ttep & TTBR_BADDR_MASK);
+  
+@@ -3769,10 +3815,10 @@ index 985370e..a688021 100644
+  	set_mmu_ttb(invalid_ttep & TTBR_BADDR_MASK);
+  
+ diff --git a/osfmk/arm64/caches_asm.s b/osfmk/arm64/caches_asm.s
+-index f2c2a00..385f3ab 100644
++index 1588830..58a91a8 100644
+ --- a/osfmk/arm64/caches_asm.s
+ +++ b/osfmk/arm64/caches_asm.s
+-@@ -276,6 +276,10 @@ L_cpudr_loop:
++@@ -304,6 +304,10 @@ L_cpudr_loop:
+   */
+  	.text
+  	.align 2
+@@ -3781,13 +3827,13 @@ index f2c2a00..385f3ab 100644
+ +LEXT(CleanPoC_DcacheRegion_Force_nopreempt_nohid)
+ +#endif
+  LEXT(CleanPoC_DcacheRegion_internal)
+- 	#define CLINE_FLUSH_STRIDE MMU_CLINE
+- 
++ 	dsb		sy
++ 	CLEANPOC_DCACHEREGION
+ diff --git a/osfmk/arm64/genassym.c b/osfmk/arm64/genassym.c
+-index b84032a..b53650f 100644
++index 43b73c0..e80e5f7 100644
+ --- a/osfmk/arm64/genassym.c
+ +++ b/osfmk/arm64/genassym.c
+-@@ -270,6 +270,7 @@ main(int     argc,
++@@ -300,6 +300,7 @@ main(int     argc,
+  
+  
+  	DECLARE("PGBYTES", ARM_PGBYTES);
+@@ -3796,10 +3842,10 @@ index b84032a..b53650f 100644
+  
+  	DECLARE("VM_MIN_KERNEL_ADDRESS", VM_MIN_KERNEL_ADDRESS);
+ diff --git a/osfmk/arm64/machine_routines.c b/osfmk/arm64/machine_routines.c
+-index 2056712..67975cd 100644
++index 07143d5..f2b5ba7 100644
+ --- a/osfmk/arm64/machine_routines.c
+ +++ b/osfmk/arm64/machine_routines.c
+-@@ -97,8 +97,8 @@ SECURITY_READ_ONLY_LATE(uint64_t) cluster_pio_ro_ctl_mask_glb = 0;
++@@ -104,8 +104,8 @@ SECURITY_READ_ONLY_LATE(uint64_t) cluster_pio_ro_ctl_mask_glb = 0;
+  #include <kern/kpc.h>
+  #endif /* CONFIG_CPU_COUNTERS */
+  
+@@ -3810,7 +3856,7 @@ index 2056712..67975cd 100644
+  
+  #if HAS_CLUSTER
+  static uint8_t cluster_initialized = 0;
+-@@ -802,6 +802,8 @@ halt_all_cpus(boolean_t reboot)
++@@ -913,6 +913,8 @@ halt_all_cpus(boolean_t reboot)
+  {
+  	if (reboot) {
+  		printf("MACH Reboot\n");
+@@ -3819,7 +3865,7 @@ index 2056712..67975cd 100644
+  		PEHaltRestart(kPERestartCPU);
+  	} else {
+  		printf("CPU halted\n");
+-@@ -1251,7 +1253,7 @@ ml_get_boot_cluster_type(void)
++@@ -1414,7 +1416,7 @@ ml_get_boot_cluster_type(void)
+  int
+  ml_get_cpu_number(uint32_t phys_id)
+  {
+@@ -3829,7 +3875,7 @@ index 2056712..67975cd 100644
+  	for (unsigned i = 0; i < topology_info.num_cpus; i++) {
+  		if (topology_info.cpus[i].phys_id == phys_id) {
+ diff --git a/osfmk/arm64/sleh.c b/osfmk/arm64/sleh.c
+-index ff5296d..bf314c7 100644
++index 0554aa8..0bdd00a 100644
+ --- a/osfmk/arm64/sleh.c
+ +++ b/osfmk/arm64/sleh.c
+ @@ -1,3 +1,4 @@
+@@ -3837,9 +3883,9 @@ index ff5296d..bf314c7 100644
+  /*
+   * Copyright (c) 2012-2023 Apple Inc. All rights reserved.
+   *
+-@@ -1222,6 +1223,52 @@ brk_out:
+- #undef MSG_FMT
+- }
++@@ -1401,6 +1402,52 @@ KERNEL_BRK_DESCRIPTOR_DEFINE(xnu_hard_traps_desc,
++     .options             = BRK_TELEMETRY_OPTIONS_FATAL_DEFAULT,
++     .handle_breakpoint   = xnu_hard_trap_handle_breakpoint);
+  
+ +#if DEVELOPMENT || DEBUG
+ +#include <vm/vm_shared_region.h>
+@@ -3888,27 +3934,27 @@ index ff5296d..bf314c7 100644
+ +#endif
+ +
+  static void
+- handle_breakpoint(arm_saved_state_t *state, uint32_t esr __unused)
+- {
+-@@ -1229,6 +1276,8 @@ handle_breakpoint(arm_saved_state_t *state, uint32_t esr __unused)
+- 	mach_exception_data_type_t codes[2]  = {EXC_ARM_BREAKPOINT};
+- 	mach_msg_type_number_t     numcodes  = 2;
++ #if !HAS_TELEMETRY_KERNEL_BRK
++ __attribute__((noreturn))
++@@ -1526,6 +1573,8 @@ handle_user_breakpoint(arm_saved_state_t *state, uint64_t esr __unused)
++ 		if (descriptor != NULL) {
++ 			exception |= EXC_MAY_BE_UNRECOVERABLE_BIT;
+  
+ +	elden_trace_user_fault(state, esr, 0);
+ +	boot_progress_user_breakpoint(state, esr);
+  #if __has_feature(ptrauth_calls)
+- 	if (ESR_EC(esr) == ESR_EC_BRK_AARCH64 &&
+- 	    brk_comment_is_ptrauth(ISS_BRK_COMMENT(esr))) {
+-@@ -1672,6 +1721,8 @@ handle_user_abort(arm_saved_state_t *state, uint32_t esr, vm_offset_t fault_addr
+- 	}
+- #endif /* __has_feature(ptrauth_calls) */
+- 
++ 			/*
++ 			 * We have additional policy specifically for PAC violations.
++@@ -1969,6 +2018,8 @@ handle_user_abort(arm_saved_state_t *state, uint64_t esr, vm_offset_t fault_addr
++ 			{
++ 				/* We have to fault the page in */
++ 				result = vm_fault(map, vm_fault_addr, fault_type,
+ +	elden_trace_user_fault(state, esr, fault_addr);
+ +	boot_progress_user_abort(state, esr, fault_addr);
+- 	if (user_fault_in_self_restrict_mode(thread) &&
+- 	    task_is_jit_exception_fatal(get_threadtask(thread))) {
+- 		extern int exit_with_jit_exception(proc_t p);
+-@@ -2111,6 +2162,7 @@ sleh_irq(arm_saved_state_t *state)
++ 				    /* change_wiring */ FALSE, VM_KERN_MEMORY_NONE, THREAD_ABORTSAFE,
++ 				    /* caller_pmap */ NULL, /* caller_pmap_addr */ 0);
++ 			}
++@@ -3009,6 +3060,7 @@ sleh_irq(arm_saved_state_t *state)
+  
+  
+  	sleh_interrupt_handler_prologue(state, DBG_INTR_TYPE_OTHER);
+@@ -3917,10 +3963,10 @@ index ff5296d..bf314c7 100644
+  #if USE_APPLEARMSMP
+  	PE_handle_ext_interrupt();
+ diff --git a/osfmk/arm64/sptm/pmap/pmap.c b/osfmk/arm64/sptm/pmap/pmap.c
+-index 5e8d9cf..c79e02d 100644
++index 3622ef2..54faef4 100644
+ --- a/osfmk/arm64/sptm/pmap/pmap.c
+ +++ b/osfmk/arm64/sptm/pmap/pmap.c
+-@@ -6445,7 +6445,9 @@ void
++@@ -7568,7 +7568,9 @@ void
+  pmap_sync_page_attributes_phys(
+  	ppnum_t pp)
+  {
+@@ -3932,7 +3978,7 @@ index 5e8d9cf..c79e02d 100644
+  
+  #if CONFIG_COREDUMP
+ diff --git a/osfmk/arm64/start.s b/osfmk/arm64/start.s
+-index d4909c7..a16259c 100644
++index 6aa6fe4..57c6890 100644
+ --- a/osfmk/arm64/start.s
+ +++ b/osfmk/arm64/start.s
+ @@ -33,7 +33,9 @@
+@@ -3954,7 +4000,7 @@ index d4909c7..a16259c 100644
+  #else
+  	and		x0, x15, #0xFF						// CPU number is in MPIDR Affinity Level 0
+  #endif
+-@@ -424,6 +426,10 @@ start_cpu:
++@@ -433,6 +435,10 @@ start_cpu:
+  
+  	/* allocate an L2 table */
+  3:	add	$4, $4, PGBYTES
+@@ -3965,7 +4011,7 @@ index d4909c7..a16259c 100644
+  
+  	/* create_l1_table_entry(virt_base, L1 table, L2 table, scratch1, scratch2, scratch3) */
+  	create_l1_table_entry	$0, $3, $4, $6, $7, $8
+-@@ -526,8 +532,8 @@ LEXT(start_first_cpu)
++@@ -535,8 +541,8 @@ LEXT(start_first_cpu)
+  	// Invalidate all entries in the bootstrap page tables
+  	mov		x0, #(ARM_TTE_EMPTY)				// Load invalid entry template
+  	mov		x1, x25								// Start at V=P pagetable root
+@@ -3976,7 +4022,7 @@ index d4909c7..a16259c 100644
+  
+  Linvalidate_bootstrap:							// do {
+  	str		x0, [x1], #(1 << TTE_SHIFT)			//   Invalidate and advance
+-@@ -611,6 +617,12 @@ Lkernelcache_base_found:
++@@ -620,6 +626,12 @@ Lkernelcache_base_found:
+  	lsr		x5,  x24, #(ARM_TT_L2_SHIFT)
+  	create_bootstrap_mapping x14, x15, x5, x3, x2, x9, x10, x11, x12, x13
+  
+@@ -3989,16 +4035,7 @@ index d4909c7..a16259c 100644
+  	/* Ensure TTEs are visible */
+  	dsb		ish
+  
+-@@ -695,7 +707,7 @@ common_start:
+- 	dsb		ish
+- 
+- 
+--#if defined(BCM2837)
+-+#if defined(BCM2837) && (!defined(XNU_NATIVE_ARCH_TIMER) || !XNU_NATIVE_ARCH_TIMER)
+- 	// Setup timer interrupt routing; must be done before MMU is enabled
+- 	mrs		x15, MPIDR_EL1						// Load MPIDR to get CPU number
+- 	and		x15, x15, #0xFF						// CPU number is in MPIDR Affinity Level 0
+-@@ -783,10 +795,13 @@ common_start:
++@@ -781,10 +793,13 @@ common_start:
+  	// Initialization common to all non-virtual Apple targets
+  #endif  // APPLE_ARM64_ARCH_FAMILY
+  
+@@ -4013,10 +4050,10 @@ index d4909c7..a16259c 100644
+  #if HAS_CLUSTER && !NO_CPU_OVRD
+  	// Unmask external IRQs if we're restarting from non-retention WFI
+ diff --git a/osfmk/conf/Makefile.template b/osfmk/conf/Makefile.template
+-index 5126a45..4d7c60b 100644
++index e23dabe..6db9a38 100644
+ --- a/osfmk/conf/Makefile.template
+ +++ b/osfmk/conf/Makefile.template
+-@@ -389,7 +389,7 @@ $(COBJS): .CFLAGS
++@@ -456,7 +456,7 @@ $(COBJS): .CFLAGS
+  	$(_v)$(REPLACECONTENTS) $@ $(KCC) $(CFLAGS) $(INCFLAGS)
+  $(CXXOBJS): .CXXFLAGS
+  .CXXFLAGS: ALWAYS
+@@ -4026,26 +4063,26 @@ index 5126a45..4d7c60b 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/osfmk/conf/files.arm64 b/osfmk/conf/files.arm64
+-index 528625b..0ee31c6 100644
++index 878b515..0db4600 100644
+ --- a/osfmk/conf/files.arm64
+ +++ b/osfmk/conf/files.arm64
+-@@ -34,10 +34,10 @@ osfmk/arm64/WKdmCompress_4k.s	standard
++@@ -35,10 +35,10 @@ osfmk/arm64/WKdmCompress_4k.s	standard
+  osfmk/arm64/WKdmData.s		standard
+  osfmk/arm64/lz4_decode_arm64.s  standard
+  osfmk/arm64/lz4_encode_arm64.s  standard
+ -osfmk/arm64/amcc_rorgn_ppl.c optional nos_arm_asm config_pmap_ppl
+ -osfmk/arm64/amcc_rorgn_ppl_amcc.c optional nos_arm_asm config_pmap_ppl
+--osfmk/arm64/amcc_rorgn_ppl_ctrr3.c optional nos_arm_asm config_pmap_ppl
+ -osfmk/arm64/amcc_rorgn_common.c optional nos_arm_asm
++-osfmk/arm64/amcc_rorgn_pv_ctrr.c optional nos_arm_asm
+ +osfmk/arm64/amcc_rorgn_ppl.c optional nos_arm_asm config_pmap_ppl apple_amcc
+ +osfmk/arm64/amcc_rorgn_ppl_amcc.c optional nos_arm_asm config_pmap_ppl apple_amcc
+-+osfmk/arm64/amcc_rorgn_ppl_ctrr3.c optional nos_arm_asm config_pmap_ppl apple_amcc
+ +osfmk/arm64/amcc_rorgn_common.c optional nos_arm_asm apple_amcc
+++osfmk/arm64/amcc_rorgn_pv_ctrr.c optional nos_arm_asm apple_amcc
+  osfmk/arm64/bcopy.s standard
+  osfmk/arm64/bzero.s standard
+  osfmk/arm/caches.c		standard
+ diff --git a/osfmk/console/serial_console.c b/osfmk/console/serial_console.c
+-index e6d38d3..e14206d 100644
++index 7784e72..e9948de 100644
+ --- a/osfmk/console/serial_console.c
+ +++ b/osfmk/console/serial_console.c
+ @@ -1,3 +1,4 @@
+@@ -4102,7 +4139,7 @@ index e6d38d3..e14206d 100644
+  	}
+  
+ diff --git a/osfmk/console/video_console.c b/osfmk/console/video_console.c
+-index 4c1edf1..e62ece1 100644
++index 648cb70..15b5964 100644
+ --- a/osfmk/console/video_console.c
+ +++ b/osfmk/console/video_console.c
+ @@ -1,3 +1,4 @@
+@@ -4140,10 +4177,10 @@ index 4c1edf1..e62ece1 100644
+  
+  void vcattach(void); /* XXX gcc 4 warning cleanup */
+ diff --git a/osfmk/kern/Makefile b/osfmk/kern/Makefile
+-index c61af15..6485f4a 100644
++index 1c856dd..f295db6 100644
+ --- a/osfmk/kern/Makefile
+ +++ b/osfmk/kern/Makefile
+-@@ -114,6 +114,7 @@ PRIVATE_EXPORT_FILES = \
++@@ -138,6 +138,7 @@ PRIVATE_EXPORT_FILES = \
+  
+  
+  XNU_ONLY_EXPORTS = \
+@@ -4152,10 +4189,10 @@ index c61af15..6485f4a 100644
+  	btlog.h \
+  	cpc.h \
+ diff --git a/osfmk/kern/debug.c b/osfmk/kern/debug.c
+-index e9daeed..b7f36de 100644
++index 48f9405..a26055d 100644
+ --- a/osfmk/kern/debug.c
+ +++ b/osfmk/kern/debug.c
+-@@ -1558,6 +1558,10 @@ debugger_collect_diagnostics(unsigned int exception, unsigned int code, unsigned
++@@ -1701,6 +1701,10 @@ debugger_collect_diagnostics(unsigned int exception, unsigned int code, unsigned
+  	}
+  
+  	paniclog_append_noflush("\nPlease go to https://panic.apple.com to report this panic\n");
+@@ -4167,10 +4204,10 @@ index e9daeed..b7f36de 100644
+  }
+  
+ diff --git a/osfmk/kern/kalloc.c b/osfmk/kern/kalloc.c
+-index dbddc01..ada897e 100644
++index 74b028f..890c349 100644
+ --- a/osfmk/kern/kalloc.c
+ +++ b/osfmk/kern/kalloc.c
+-@@ -950,6 +950,8 @@ kalloc_type_view_copy(
++@@ -1026,6 +1026,8 @@ kalloc_type_view_copy(
+  	}
+  }
+  
+@@ -4179,7 +4216,7 @@ index dbddc01..ada897e 100644
+  __startup_func
+  static uint64_t
+  kalloc_type_view_parse(const kalloc_type_variant_t type)
+-@@ -1032,10 +1034,46 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
++@@ -1109,10 +1111,46 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
+  		cur = prelink_sect->addr;
+  		end = prelink_sect->addr + prelink_sect->size;
+  
+@@ -4227,7 +4264,7 @@ index dbddc01..ada897e 100644
+  			if (kext_mh->magic == 0) {
+  				/*
+  				 * Assert that we have processed all kexts and all that is left
+-@@ -1058,6 +1096,15 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
++@@ -1135,6 +1173,15 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
+  
+  			for (uint32_t i = 0; i < kext_mh->ncmds && (vm_offset_t)lc < end;
+  			    i++, lc = (struct load_command *)((vm_offset_t)lc + lc->cmdsize)) {
+@@ -4243,7 +4280,7 @@ index dbddc01..ada897e 100644
+  				if (lc->cmd == LC_SEGMENT_SPLIT_INFO) {
+  					isSplitKext = true;
+  					continue;
+-@@ -1067,6 +1114,10 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
++@@ -1144,6 +1191,10 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
+  
+  				kernel_segment_command_t *seg_cmd =
+  				    (struct segment_command_64 *)(vm_offset_t)lc;
+@@ -4254,7 +4291,7 @@ index dbddc01..ada897e 100644
+  				/*
+  				 * Parse kalloc_type section
+  				 */
+-@@ -1100,7 +1151,9 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
++@@ -1177,7 +1228,9 @@ kalloc_type_view_parse(const kalloc_type_variant_t type)
+  				break;
+  			}
+  
+@@ -4263,65 +4300,73 @@ index dbddc01..ada897e 100644
+ +				cur += ((kext_text_sz + (KEXT_ALIGN_BYTES - 1)) & (~KEXT_ALIGN_MASK));
+ +			}
+  		}
++ #endif /* __BUILDING_XNU_LIB_UNITTEST__ */
+  	} else {
+- 		/*
+ diff --git a/osfmk/kern/printf.c b/osfmk/kern/printf.c
+-index aeac9d3..dc535bb 100644
++index 2fc6931..630e28c 100644
+ --- a/osfmk/kern/printf.c
+ +++ b/osfmk/kern/printf.c
+-@@ -913,6 +913,8 @@ vprintf(const char *fmt, va_list ap)
+- 	return vprintf_internal(fmt, ap, __builtin_return_address(0));
+- }
++@@ -922,6 +922,8 @@ vprintf(const char *fmt, va_list ap)
++ #define sptm_serial_putc(c)
++ #endif
+  
+ +extern void elden_usb_panic_drain(void) __attribute__((weak));
+ +
+  void
+  consdebug_putc(char c)
+  {
+-@@ -920,9 +922,12 @@ consdebug_putc(char c)
+- 
++@@ -930,12 +932,16 @@ consdebug_putc(char c)
+  	debug_putc(c);
+  
+--	if (!console_is_serial() && !disable_serial_output) {
+-+	/* A redirected kprintf sink may be the console we just wrote. */
+-+	if (!console_is_serial() && !disable_serial_output &&
++ 	/* Ignore `disable_serial_output` for early panic serial output from `sptm_serial_putc()`. */
++-	if (!console_is_serial() && !disable_serial_output && (PE_kputc != NULL)) {
+++	if (!console_is_serial() && !disable_serial_output && (PE_kputc != NULL) &&
+ +	    PE_kputc != console_write_unbuffered) {
+  		PE_kputc(c);
++ 	} else if (!console_is_serial() && (PE_kputc == NULL)) {
++ 		/* Use SPTM's serial interface for early serial output. */
++ 		sptm_serial_putc(c);
+  	}
+-+	if (c == '\n' && elden_usb_panic_drain) elden_usb_panic_drain();
+++	if (c == '\n' && elden_usb_panic_drain) {
+++		elden_usb_panic_drain();
+++	}
+  }
+  
+  void
+-@@ -932,9 +937,12 @@ consdebug_putc_unbuffered(char c)
+- 
++@@ -946,12 +952,16 @@ consdebug_putc_unbuffered(char c)
+  	debug_putc(c);
+  
+--	if (!console_is_serial() && !disable_serial_output) {
+-+	/* Preserve independent serial sinks without duplicating GOP output. */
+-+	if (!console_is_serial() && !disable_serial_output &&
++ 	/* Ignore `disable_serial_output` for early panic serial output from `sptm_serial_putc()`. */
++-	if (!console_is_serial() && !disable_serial_output && (PE_kputc != NULL)) {
+++	if (!console_is_serial() && !disable_serial_output && (PE_kputc != NULL) &&
+ +	    PE_kputc != console_write_unbuffered) {
+  		PE_kputc(c);
++ 	} else if (!console_is_serial() && (PE_kputc == NULL)) {
++ 		/* Use SPTM's serial interface for early serial output. */
++ 		sptm_serial_putc(c);
+  	}
+-+	if (c == '\n' && elden_usb_panic_drain) elden_usb_panic_drain();
+++	if (c == '\n' && elden_usb_panic_drain) {
+++		elden_usb_panic_drain();
+++	}
+  }
+  
+  void
+ diff --git a/osfmk/kern/sched_clutch.c b/osfmk/kern/sched_clutch.c
+-index e459195..5d6ad52 100644
++index 768efa7..81a2683 100644
+ --- a/osfmk/kern/sched_clutch.c
+ +++ b/osfmk/kern/sched_clutch.c
+-@@ -2757,7 +2757,8 @@ const struct sched_dispatch_table sched_clutch_dispatch = {
+- 	.processor_runq_stats_count_sum                 = sched_clutch_runq_stats_count_sum,
++@@ -3218,7 +3218,8 @@ const struct sched_dispatch_table sched_clutch_dispatch = {
++ 	.initial_thread_sched_mode                      = sched_clutch_initial_thread_sched_mode,
++ 	.processor_runq_count                           = sched_clutch_runq_count,
+  	.processor_bound_count                          = sched_clutch_processor_bound_count,
+- 	.thread_update_scan                             = sched_clutch_thread_update_scan,
+ -	.multiple_psets_enabled                         = TRUE,
+ +	/* shortcut: one SM8750 Clutch pset; enable per-cluster scheduling only with Edge support. */
+ +	.multiple_psets_enabled                         = FALSE,
+- 	.sched_groups_enabled                           = FALSE,
+- 	.avoid_processor_enabled                        = TRUE,
+- 	.thread_avoid_processor                         = sched_clutch_thread_avoid_processor,
++ 	.avoid_processor_enabled                        = FALSE,
++ 	.thread_avoid_processor                         = NULL,
++ 	.update_thread_bucket                           = sched_clutch_update_thread_bucket,
+ diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
+-index 0a9f261..8a82186 100644
++index c977c98..0125a33 100644
+ --- a/osfmk/kern/startup.c
+ +++ b/osfmk/kern/startup.c
+ @@ -1,3 +1,4 @@
+@@ -4329,7 +4374,7 @@ index 0a9f261..8a82186 100644
+  /*
+   * Copyright (c) 2000-2020 Apple Inc. All rights reserved.
+   *
+-@@ -221,6 +222,7 @@ TUNABLE(startup_debug_t, startup_debug, "startup_debug", 0);
++@@ -222,6 +223,7 @@ TUNABLE(int, serverperfmode, "serverperfmode", 0);
+  static inline void
+  kernel_bootstrap_log(const char *message)
+  {
+@@ -4337,7 +4382,7 @@ index 0a9f261..8a82186 100644
+  	if ((startup_debug & STARTUP_DEBUG_VERBOSE) &&
+  	    startup_phase >= STARTUP_SUB_KPRINTF) {
+  		kprintf("kernel_bootstrap: %s\n", message);
+-@@ -231,6 +233,7 @@ kernel_bootstrap_log(const char *message)
++@@ -232,6 +234,7 @@ kernel_bootstrap_log(const char *message)
+  static inline void
+  kernel_bootstrap_thread_log(const char *message)
+  {
+@@ -4345,7 +4390,7 @@ index 0a9f261..8a82186 100644
+  	if ((startup_debug & STARTUP_DEBUG_VERBOSE) &&
+  	    startup_phase >= STARTUP_SUB_KPRINTF) {
+  		kprintf("kernel_bootstrap_thread: %s\n", message);
+-@@ -649,6 +652,7 @@ kernel_bootstrap_thread(void)
++@@ -754,6 +757,7 @@ kernel_bootstrap_thread(void)
+  	 */
+  	kernel_bootstrap_thread_log("clock_service_create");
+  	clock_service_create();
+@@ -4353,20 +4398,11 @@ index 0a9f261..8a82186 100644
+  
+  	/*
+  	 *	Create the device service.
+-@@ -751,7 +755,7 @@ kernel_bootstrap_thread(void)
+- 	csm_initialize_provisioning_profiles();
+- #endif
+- 
+--#ifndef BCM2837
+-+#if !defined(BCM2837) || (defined(XNU_NATIVE_TRUST_CACHE) && XNU_NATIVE_TRUST_CACHE)
+- 	kernel_bootstrap_log("trust_cache_init");
+- 
+- 	/* Initialize the runtime for the trust cache interface */
+ diff --git a/osfmk/kern/work_interval.c b/osfmk/kern/work_interval.c
+-index 96e985d..46ef2b3 100644
++index 3829f5f..8e22ab1 100644
+ --- a/osfmk/kern/work_interval.c
+ +++ b/osfmk/kern/work_interval.c
+-@@ -1115,7 +1115,7 @@ kern_work_interval_create(thread_t thread,
++@@ -1125,7 +1125,7 @@ kern_work_interval_create(thread_t thread,
+  			return KERN_FAILURE;
+  		}
+  		if (!task_is_app(creating_task)) {
+@@ -4375,7 +4411,7 @@ index 96e985d..46ef2b3 100644
+  			/*
+  			 * Soft-fail the case of a non-app pretending to be an
+  			 * app, by allowing it to press the buttons, but they're
+-@@ -1131,7 +1131,8 @@ kern_work_interval_create(thread_t thread,
++@@ -1141,7 +1141,8 @@ kern_work_interval_create(thread_t thread,
+  #endif /* XNU_TARGET_OS_OSX */
+  		}
+  		if (task_set_ca_client_wi(creating_task, true) == false) {
+@@ -4386,10 +4422,10 @@ index 96e985d..46ef2b3 100644
+  	}
+  
+ diff --git a/osfmk/kern/zalloc.c b/osfmk/kern/zalloc.c
+-index a6bc01a..a80d042 100644
++index 9edf8c5..cee19a7 100644
+ --- a/osfmk/kern/zalloc.c
+ +++ b/osfmk/kern/zalloc.c
+-@@ -1477,10 +1477,10 @@ zone_id_require_aligned(zone_id_t zid, void *addr)
++@@ -1446,10 +1446,10 @@ zone_id_require_aligned(zone_id_t zid, void *addr)
+  	zone_t zone = zone_by_id(zid);
+  	vm_offset_t elem, offs;
+  
+@@ -4402,9 +4438,9 @@ index a6bc01a..a80d042 100644
+  		struct zone_page_metadata *meta;
+  
+  		meta = zone_meta_from_addr(elem);
+-@@ -5630,6 +5630,91 @@ pgz_init(void)
++@@ -5267,6 +5267,91 @@ zfree_item(zone_t zone, vm_offset_t addr)
++ 	zone_unlock(zone);
+  }
+- STARTUP(EARLY_BOOT, STARTUP_RANK_MIDDLE, pgz_init);
+  
+ +#if (DEVELOPMENT || DEBUG) && defined(XNU_ZONE_PGZ_ALIGNMENT_PROBE) && XNU_ZONE_PGZ_ALIGNMENT_PROBE
+ +volatile uint32_t native_zone_pgz_probe_case;
+@@ -4492,13 +4528,13 @@ index a6bc01a..a80d042 100644
+ +#endif
+ +
+  static void
+- panic_display_pgz_bt(bool has_syms, uint32_t slot, bool free)
+- {
++ zfree_cached_depot_recirculate(
++ 	zone_t                  zone,
+ diff --git a/osfmk/prng/prng_random.c b/osfmk/prng/prng_random.c
+-index c52f0ab..412c167 100644
++index 504b3fa..3cda99f 100644
+ --- a/osfmk/prng/prng_random.c
+ +++ b/osfmk/prng/prng_random.c
+-@@ -420,3 +420,35 @@ random_bool_gen_bits(struct bool_gen * bg, unsigned int * buffer, unsigned int c
++@@ -502,3 +502,35 @@ random_bool_gen_bits(struct bool_gen * bg, unsigned int * buffer, unsigned int c
+  	}
+  	return rbits;
+  }
+@@ -4535,10 +4571,10 @@ index c52f0ab..412c167 100644
+ +STARTUP(EARLY_BOOT, STARTUP_RANK_FIRST, source_corecrypto14_bootstrap);
+ +#endif
+ diff --git a/osfmk/vm/pmap_cs.h b/osfmk/vm/pmap_cs.h
+-index a575259..e7cb735 100644
++index aa02107..3bf2d45 100644
+ --- a/osfmk/vm/pmap_cs.h
+ +++ b/osfmk/vm/pmap_cs.h
+-@@ -60,7 +60,11 @@ pmap_cs_enabled(void);
++@@ -79,7 +79,11 @@ pmap_ce_free_acceleration_buffer(
+  #include <vm/pmap.h>
+  #include <kern/lock_rw.h>
+  #include <libkern/image4/dlxk.h>
+@@ -4551,20 +4587,20 @@ index a575259..e7cb735 100644
+  
+  #if PMAP_CS
+ diff --git a/osfmk/vm/vm_fault.c b/osfmk/vm/vm_fault.c
+-index 5184390..5bf9f03 100644
++index 79f983b..2784b32 100644
+ --- a/osfmk/vm/vm_fault.c
+ +++ b/osfmk/vm/vm_fault.c
+ @@ -100,6 +100,9 @@
+- #include <vm/memory_object.h>
+- #include <vm/vm_purgeable_internal.h>   /* Needed by some vm_page.h macros */
+- #include <vm/vm_shared_region.h>
++ #include <vm/vm_page_internal.h>
++ #include <vm/vm_kern_internal.h>
++ #include <vm/pmap.h>
+ +#if __arm64__
+ +#include <arm/caches_internal.h>
+ +#endif
+- 
+- #include <sys/codesign.h>
+- #include <sys/code_signing.h>
+-@@ -7797,6 +7800,14 @@ vm_page_validate_cs_mapped_slow(
++ #include <vm/vm_pageout_internal.h>
++ #include <vm/vm_protos_internal.h>
++ #include <vm/vm_external.h>
++@@ -8949,6 +8952,14 @@ vm_page_validate_cs_mapped_slow(
+  	page->vmp_cs_tainted |= tainted;
+  	page->vmp_cs_nx |= nx;
+  
+@@ -4580,10 +4616,10 @@ index 5184390..5bf9f03 100644
+  	if (page->vmp_cs_validated == VMP_CS_ALL_TRUE &&
+  	    page->vmp_cs_tainted == VMP_CS_ALL_FALSE) {
+ diff --git a/osfmk/vm/vm_protos.h b/osfmk/vm/vm_protos.h
+-index 02188d6..b04640d 100644
++index b8b9efa..bf510c9 100644
+ --- a/osfmk/vm/vm_protos.h
+ +++ b/osfmk/vm/vm_protos.h
+-@@ -539,6 +539,7 @@ extern boolean_t cs_validate_range(struct vnode *vp,
++@@ -285,6 +285,7 @@ extern boolean_t cs_validate_range(struct vnode *vp,
+      const void *data,
+      vm_size_t size,
+      unsigned *result);
+@@ -4592,42 +4628,30 @@ index 02188d6..b04640d 100644
+  	struct vnode *vp,
+  	memory_object_t pager,
+ diff --git a/osfmk/vm/vm_shared_region.c b/osfmk/vm/vm_shared_region.c
+-index 0bb45c5..1ab7232 100644
++index 0b68829..e6d4790 100644
+ --- a/osfmk/vm/vm_shared_region.c
+ +++ b/osfmk/vm/vm_shared_region.c
+-@@ -778,11 +778,15 @@ vm_shared_region_create(
+- 			sub_map = vm_map_create_options(pmap_nested, 0,
+- 			    (vm_map_offset_t)size, VM_MAP_CREATE_PAGEABLE);
+- 
++@@ -787,11 +787,15 @@ vm_shared_region_create(
++ 			csm_setup_nested_address_space(nested_pmap, base_address, size);
++ #endif /* CODE_SIGNING_MONITOR */
++ 			int vm_map_pageshift = PAGE_SHIFT;
+ +#if !defined(APPLE_ARM64_ARCH_FAMILY) && !__ARM_16K_PG__
+-+			vm_map_set_page_shift(sub_map, FOURK_PAGE_SHIFT);
+++			vm_map_pageshift = FOURK_PAGE_SHIFT;
+ +#else
+  			if (is_64bit ||
+  			    page_shift_user32 == SIXTEENK_PAGE_SHIFT) {
+  				/* enforce 16KB alignment of VM map entries */
+- 				vm_map_set_page_shift(sub_map, SIXTEENK_PAGE_SHIFT);
++ 				vm_map_pageshift = SIXTEENK_PAGE_SHIFT;
+  			}
+ +#endif
+  #if __ARM_MIXED_PAGE_SIZE__
+  			if (cputype == CPU_TYPE_ARM64 &&
+  			    target_page_shift == FOURK_PAGE_SHIFT) {
+-diff --git a/osfmk/vm/vm_user.c b/osfmk/vm/vm_user.c
+-index 319affa..e32aae1 100644
+---- a/osfmk/vm/vm_user.c
+-+++ b/osfmk/vm/vm_user.c
+-@@ -4503,7 +4503,6 @@ mach_vm_deferred_reclamation_buffer_init(
+- 	(void) task;
+- 	(void) address;
+- 	(void) size;
+--	(void) indices;
+- 	return KERN_NOT_SUPPORTED;
+- #endif /* CONFIG_DEFERRED_RECLAIM */
+- }
+ diff --git a/pexpert/arm/pe_init.c b/pexpert/arm/pe_init.c
+-index 433b6cd..723d9fd 100644
++index db1c4a0..5fc56e4 100644
+ --- a/pexpert/arm/pe_init.c
+ +++ b/pexpert/arm/pe_init.c
+-@@ -102,7 +102,7 @@ void PE_slide_devicetree(vm_offset_t);
++@@ -128,7 +128,7 @@ pe_init_fill_buffer_from_property(DTEntry entry, const char *property_name, char
+  static void
+  check_for_panic_log(void)
+  {
+@@ -4636,7 +4660,7 @@ index 433b6cd..723d9fd 100644
+  	gPanicBase = ml_io_map_wcomb(PLATFORM_PANIC_LOG_PADDR, PLATFORM_PANIC_LOG_SIZE);
+  	panic_text_len = PLATFORM_PANIC_LOG_SIZE - sizeof(struct embedded_panic_header);
+  	gPanicSize = PLATFORM_PANIC_LOG_SIZE;
+-@@ -132,7 +132,10 @@ check_for_panic_log(void)
++@@ -158,7 +158,10 @@ check_for_panic_log(void)
+  		return;
+  	}
+  
+@@ -4648,7 +4672,7 @@ index 433b6cd..723d9fd 100644
+  		return;
+  	}
+  
+-@@ -140,11 +143,17 @@ check_for_panic_log(void)
++@@ -166,11 +169,17 @@ check_for_panic_log(void)
+  		return;
+  	}
+  
+@@ -4667,7 +4691,7 @@ index 433b6cd..723d9fd 100644
+  
+  	/* Deduct the size of the panic header from the panic region size */
+  	panic_text_len = panic_region_length[0] - sizeof(struct embedded_panic_header);
+-@@ -519,6 +528,21 @@ PE_init_platform(boolean_t vm_initialized, void *args)
++@@ -546,6 +555,21 @@ PE_init_platform(boolean_t vm_initialized, void *args)
+  void
+  PE_create_console(void)
+  {
+@@ -4690,7 +4714,7 @@ index 433b6cd..723d9fd 100644
+  	 * Check the head of VRAM for a panic log saved on last panic.
+  	 * Do this before the VRAM is trashed.
+ diff --git a/pexpert/arm/pe_kprintf.c b/pexpert/arm/pe_kprintf.c
+-index 65144c7..86d928d 100644
++index 7a4bbd3..a72781f 100644
+ --- a/pexpert/arm/pe_kprintf.c
+ +++ b/pexpert/arm/pe_kprintf.c
+ @@ -1,3 +1,4 @@
+@@ -4698,7 +4722,7 @@ index 65144c7..86d928d 100644
+  /*
+   * Copyright (c) 2000-2019 Apple Inc. All rights reserved.
+   */
+-@@ -30,6 +31,14 @@ static SIMPLE_LOCK_DECLARE(kprintf_lock, 0);
++@@ -33,6 +34,14 @@ static SIMPLE_LOCK_DECLARE(kprintf_lock, 0);
+  
+  static void serial_putc_crlf(char c);
+  
+@@ -4713,7 +4737,7 @@ index 65144c7..86d928d 100644
+  __startup_func
+  static void
+  PE_init_kprintf_config(void)
+-@@ -58,6 +67,13 @@ __startup_func
++@@ -61,6 +70,13 @@ __startup_func
+  static void
+  PE_init_kprintf(void)
+  {
+@@ -4728,7 +4752,7 @@ index 65144c7..86d928d 100644
+  		PE_kputc = serial_putc_crlf;
+  	} else {
+ diff --git a/pexpert/conf/Makefile.template b/pexpert/conf/Makefile.template
+-index 2d65891..30b79ba 100644
++index 3711a92..d160850 100644
+ --- a/pexpert/conf/Makefile.template
+ +++ b/pexpert/conf/Makefile.template
+ @@ -78,7 +78,7 @@ $(COBJS): .CFLAGS
+@@ -4741,47 +4765,87 @@ index 2d65891..30b79ba 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/pexpert/pexpert/arm64/BCM2837.h b/pexpert/pexpert/arm64/BCM2837.h
+-index d9f0723..c76372d 100644
+---- a/pexpert/pexpert/arm64/BCM2837.h
++new file mode 100644
++index 0000000..c76372d
++--- /dev/null
+ +++ b/pexpert/pexpert/arm64/BCM2837.h
+-@@ -7,6 +7,8 @@
+- 
+- #define NO_MONITOR 1
+- #define NO_ECORE 1
++@@ -0,0 +1,74 @@
+++/*
+++ * Copyright (c) 2016 Apple Inc. All rights reserved.
+++ */
+++
+++#ifndef _PEXPERT_ARM_BCM2837_H
+++#define _PEXPERT_ARM_BCM2837_H
+++
+++#define NO_MONITOR 1
+++#define NO_ECORE 1
+ +#define HAS_CLUSTER 1
+ +#define NO_CPU_OVRD 1
+- 
+- #define BCM2837
+- #define BCM2837_BRINGUP
+-@@ -19,6 +21,11 @@
+- #define __ARM_DEBUG__             7
+- #define __ARM64_PMAP_SUBPAGE_L1__ 1
+- 
+++
+++#define BCM2837
+++#define BCM2837_BRINGUP
+++#define ARM_ARCH_TIMER
+++
+++#define __ARM_ARCH__              8
+++#define __ARM_VMSA__              8
+++#define __ARM_VFP__               4
+++#define __ARM_COHERENT_CACHE__    1
+++#define __ARM_DEBUG__             7
+++#define __ARM64_PMAP_SUBPAGE_L1__ 1
+++
+ +/* Explicit native ARMv8.1+ bring-up; the original A53 target has no PAN. */
+ +#if defined(XNU_NATIVE_PAN) && XNU_NATIVE_PAN
+ +#define __ARM_PAN_AVAILABLE__      1
+ +#endif
+ +
+- #ifndef ASSEMBLER
+- 
+- #define PI3_UART
+-diff --git a/pexpert/pexpert/arm64/board_config.h b/pexpert/pexpert/arm64/board_config.h
+-index 40781c9..3219d1e 100644
+---- a/pexpert/pexpert/arm64/board_config.h
+-+++ b/pexpert/pexpert/arm64/board_config.h
+-@@ -134,8 +134,8 @@
+- #include <pexpert/arm64/BCM2837.h>
+- 
+- #define MAX_L2_CLINE                   6
+--#define MAX_CPUS                       4
+--#define MAX_CPU_CLUSTERS               1
+-+#define MAX_CPUS                       8
+-+#define MAX_CPU_CLUSTERS               2
+- 
+- #define CORE_NCTRS                     8 /* Placeholder; KPC is not enabled for this target */
+- #endif  /* ARM64_BOARD_CONFIG_BCM2837 */
+++#ifndef ASSEMBLER
+++
+++#define PI3_UART
+++
+++#define PI3_BREAK                               asm volatile("brk #0");
+++
+++#define BCM2837_GPFSEL0_V               (pi3_gpio_base_vaddr + 0x0)
+++#define BCM2837_GPSET0_V                (pi3_gpio_base_vaddr + 0x1C)
+++#define BCM2837_GPCLR0_V                (pi3_gpio_base_vaddr + 0x28)
+++#define BCM2837_GPPUD_V                 (pi3_gpio_base_vaddr + 0x94)
+++#define BCM2837_GPPUDCLK0_V             (pi3_gpio_base_vaddr + 0x98)
+++
+++#define BCM2837_FSEL_INPUT              0x0
+++#define BCM2837_FSEL_OUTPUT             0x1
+++#define BCM2837_FSEL_ALT0               0x4
+++#define BCM2837_FSEL_ALT1               0x5
+++#define BCM2837_FSEL_ALT2               0x6
+++#define BCM2837_FSEL_ALT3               0x7
+++#define BCM2837_FSEL_ALT4               0x3
+++#define BCM2837_FSEL_ALT5               0x2
+++
+++#define BCM2837_FSEL_NFUNCS             54
+++#define BCM2837_FSEL_REG(func)          (BCM2837_GPFSEL0_V + (4 * ((func) / 10)))
+++#define BCM2837_FSEL_OFFS(func)         (((func) % 10) * 3)
+++#define BCM2837_FSEL_MASK(func)         (0x7 << BCM2837_FSEL_OFFS(func))
+++
+++#define BCM2837_AUX_ENABLES_V           (pi3_aux_base_vaddr + 0x4)
+++#define BCM2837_AUX_MU_IO_REG_V         (pi3_aux_base_vaddr + 0x40)
+++#define BCM2837_AUX_MU_IER_REG_V        (pi3_aux_base_vaddr + 0x44)
+++#define BCM2837_AUX_MU_IIR_REG_V        (pi3_aux_base_vaddr + 0x48)
+++#define BCM2837_AUX_MU_LCR_REG_V        (pi3_aux_base_vaddr + 0x4C)
+++#define BCM2837_AUX_MU_MCR_REG_V        (pi3_aux_base_vaddr + 0x50)
+++#define BCM2837_AUX_MU_LSR_REG_V        (pi3_aux_base_vaddr + 0x54)
+++#define BCM2837_AUX_MU_MSR_REG_V        (pi3_aux_base_vaddr + 0x58)
+++#define BCM2837_AUX_MU_SCRATCH_V        (pi3_aux_base_vaddr + 0x5C)
+++#define BCM2837_AUX_MU_CNTL_REG_V       (pi3_aux_base_vaddr + 0x60)
+++#define BCM2837_AUX_MU_STAT_REG_V       (pi3_aux_base_vaddr + 0x64)
+++#define BCM2837_AUX_MU_BAUD_REG_V       (pi3_aux_base_vaddr + 0x68)
+++#define BCM2837_PUT32(addr, value) do { *((volatile uint32_t *) addr) = value; } while(0)
+++#define BCM2837_GET32(addr) *((volatile uint32_t *) addr)
+++
+++#define PLATFORM_PANIC_LOG_PADDR        0x3c0fc000
+++#define PLATFORM_PANIC_LOG_SIZE         16384        // 16kb
+++#endif /* ! ASSEMBLER */
+++
+++#endif /* ! _PEXPERT_ARM_BCM2837_H */
+ diff --git a/san/conf/Makefile.template b/san/conf/Makefile.template
+-index 349746a..0902e06 100644
++index a4e1d9f..32f90cd 100644
+ --- a/san/conf/Makefile.template
+ +++ b/san/conf/Makefile.template
+ @@ -55,7 +55,7 @@ $(COBJS): .CFLAGS
+@@ -4794,7 +4858,7 @@ index 349746a..0902e06 100644
+  .SFLAGS: ALWAYS
+  	$(_v)$(REPLACECONTENTS) $@ $(S_KCC) $(SFLAGS) $(INCFLAGS)
+ diff --git a/security/conf/Makefile.template b/security/conf/Makefile.template
+-index 67b6106..308d638 100644
++index 34f0df5..0172ed6 100644
+ --- a/security/conf/Makefile.template
+ +++ b/security/conf/Makefile.template
+ @@ -81,7 +81,7 @@ $(COBJS): .CFLAGS
+diff --git a/tools/clean_input_check.py b/tools/clean_input_check.py
+index 7422a69..c68070f 100644
+--- a/tools/clean_input_check.py
++++ b/tools/clean_input_check.py
+@@ -7,9 +7,9 @@ def sha(path):
+ def check(inputs,variant,target):
+     def expect(name,value):
+         if sha(inputs[name])!=value:raise ValueError('Original input fingerprint differs: '+name)
+-    expect('original_agent','dd01b74e4413e0bb72de4a62f3f7675deb5026cad79d376fde6570abd0d012f8')
+-    expect('nvt_firmware','413216d0e8738078414fa681262439ab6d1c181f02974215e0394f102fcc08dc')
+     ip=json.loads((ROOT/'profiles/v91/image-build/plan.json').read_text())
++    expect('original_agent', ip.get('original_agent_sha256','dd01b74e4413e0bb72de4a62f3f7675deb5026cad79d376fde6570abd0d012f8'))
++    expect('nvt_firmware','413216d0e8738078414fa681262439ab6d1c181f02974215e0394f102fcc08dc')
+     expect('original_kernelcache',ip['prelink']['original_kernelcache_sha256'])
+     for tool in ('clang','llvm-objcopy'):
+         if not (inputs['llvm']/tool).is_file():raise ValueError('LLVM tool missing: '+tool)
+diff --git a/tools/reconstruct_v91.py b/tools/reconstruct_v91.py
+index 90ed42b..d0d9733 100644
+--- a/tools/reconstruct_v91.py
++++ b/tools/reconstruct_v91.py
+@@ -8,7 +8,7 @@ import argparse,hashlib,io,json,shutil,subprocess,tarfile
+ 
+ REPO=Path(__file__).resolve().parents[1]
+ PROFILE=REPO/'profiles/v91'
+-XNU='d8b80295118ef25ac3a784134bcf95cd8e88109f'
++XNU='ac9718fb1af618d5ce8678d0dc6e8a58f252216f'
+ 
+ def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+ 
