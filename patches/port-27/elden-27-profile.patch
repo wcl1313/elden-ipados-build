@@ -25,10 +25,18 @@ index 7242e14..16f05ac 100644
  
  [[area]]
 diff --git a/profiles/v91/image-build/plan.json b/profiles/v91/image-build/plan.json
-index 8756602..9b5d356 100644
+index 8756602..5867144 100644
 --- a/profiles/v91/image-build/plan.json
 +++ b/profiles/v91/image-build/plan.json
-@@ -1512,7 +1512,7 @@
+@@ -1,6 +1,7 @@
+ {
+   "format": 1,
+   "profile": "v91-image",
++  "original_agent_sha256": "feee33f9b690f0febf3453896eab44153da4a289b3489926077f4f8358d36da4",
+   "link_command": [
+     "@CLANGXX@",
+     "-nostdlib",
+@@ -1512,7 +1513,7 @@
    "prelink": {
      "repository": "https://github.com/UniXNU/XnuPrelink.git",
      "commit": "2b6ffb50117eee820b98aca9bd51b5c7dfb2970e",
@@ -37,7 +45,7 @@ index 8756602..9b5d356 100644
      "slide": "-0x1000000",
      "roots": [
        "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
-@@ -1544,43 +1544,42 @@
+@@ -1544,43 +1545,42 @@
        "com.apple.kext.CoreTrust",
        "com.apple.security.AppleImage4",
        "com.apple.security.sandbox",
@@ -114,7 +122,7 @@ index 8756602..9b5d356 100644
    },
    "mutable_native_metadata": [
 diff --git a/profiles/v91/manifest.json b/profiles/v91/manifest.json
-index 57b6627..8014106 100644
+index 57b6627..8ba403f 100644
 --- a/profiles/v91/manifest.json
 +++ b/profiles/v91/manifest.json
 @@ -1,6 +1,6 @@
@@ -125,6 +133,55 @@ index 57b6627..8014106 100644
    "source_files": {
      "sources/backlight/Aw99706.c": "04537e57ec4de8cf23f2927a5e16522c7fc8f24b6a43903391160b6f79dc85a7",
      "sources/backlight/Aw99706.h": "d899e03315535f439f580ac215f3a0d253ad070ca17b8a0970104e1c296e6f2f",
+@@ -35,7 +35,7 @@
+     "sources/build-scripts/relink_graphic_variant_mac.py": "1c5146a530df5b67c1706b4276fe5cd355e86108497797248b8017464b4f232c",
+     "sources/build-scripts/relink_icon_fault_mac.py": "bce097a1fabe04d5dad6ca10cf6ba8c4f3b2912968a684c5def14aa5dc326d3d",
+     "sources/build-scripts/relink_preview_four_mac.py": "c0473beba46a2abcf474cf4d47eea91beeda03758ff6688ab4bc9c862b500701",
+-    "sources/cpu/ArmCpu.cpp": "f48f1b313b2a5034a461f685a4fd0d4c40eace4268389a318c12c8fa7a98ff9a",
++    "sources/cpu/ArmCpu.cpp": "803ab57c718432885de4830ac9b59043f50abc609e690f07ccce1df950498643",
+     "sources/cpu/Deferred.py": "4070522409d74b7eab2e6472f19c72742b93274f7e2f99e52363d92cc3e9b14a",
+     "sources/cpu/GuardPolicy.h": "f551cd64fceb6d148ad9f0cd923573a92bcc4a617e9380a4f2dcb3fc808c23d9",
+     "sources/cpu/HoldPolicy.h": "ad91ca9b1010c9a1267c8b65399433742a50725d961652183a385251808c4a34",
+@@ -187,8 +187,8 @@
+     "sources/tree/soc/sm8750/include/EldenTouchResources.h": "043b635b05372782e765d95be65c42441c3c6d3616b874c4484449385d33d780",
+     "sources/tree/soc/sm8750/include/EldenWifiResources.h": "eb28ff70ac5ed94699c19f0d0a929247439e20ff97aab56aa2389cdc7f0e29e8",
+     "sources/usb/build-sheng-ufs-probe.py": "0a2715964cd48580a6044c83f9afd9b38084c107da894f3323c229247f751838",
+-    "sources/usb/Dwc3.c": "e77d776d387089ea95db185117bfdb0164f06daa87270c209fcb3d25138012e9",
+-    "sources/usb/Dwc3.h": "18dc05fba18820df14cc8e0e6739afa1d8ff364568df8e2c8d52a6a48d4e9f41",
++    "sources/usb/Dwc3.c": "ad1787b056a4f796a8bb05fb5318d0ca2e2deb29102880fb9e7e8810cd367bff",
++    "sources/usb/Dwc3.h": "7f3e6142c0d8265fa3d93e8cc0b31207683c780bb344545d9b5870d35cd5e3f4",
+     "sources/usb/Dwc3Regs.h": "2ceb1e04662f2e65dd05a3a990cf39014feef19f177c11414ed15345c5ffc18d",
+     "sources/usb/EldenRebootOwnership.h": "9863311005c8a2349cf2f61d6b7ae0ffbeee50e8decb6d419562fd315d7f9ff4",
+     "sources/usb/EldenSdamRecovery.inc": "46b13297782b34e1bb3c3ab3e4e72b8c411e0f5ae1b310cad68acd7b0f08a3f6",
+@@ -197,7 +197,7 @@
+     "sources/usb/IconFaultCapture.c": "0fb7b87425698d8446f0a7fe1dd6863f6aafb95231ab7e5c8eb457adde065835",
+     "sources/usb/IconFaultTrace.inc": "f0dc857991dd1292bf38b478c3eb8131a77b648b27beb67fd28c6f2ab8759b23",
+     "sources/usb/TestFaultFrames.c": "a8c768f9d90ba26bd946cd7bb99926781fee196f12a283d04e5b849874a5d5e7",
+-    "sources/xnu/bindfs/bind_vfsops.c": "380965672ccd356582826f47a359ac7e993b496c067b9c19cb2e40ca8a635c03",
++    "sources/xnu/bindfs/bind_vfsops.c": "d00eb3b441c1c084dba2578a40ab2f065cc9f73cf4a38811a5f397ffa9d28129",
+     "sources/xnu/bindfs/bind_vnops.c": "ee86b9097df2c7389048d398fb904eb59155f5b2f18a224cca03d6612c3e8390",
+     "sources/xnu/bindfs/bindfs.h": "afb76ce5bd2a83d1e4f85132db2575c793a1a5964739bef20ed379c1692b4aac",
+     "sources/xnu/elden-icon-cpu.patch": "538c28d514868d85653fc28578184b2e26b8897d8844ca1dcad17ef1e3f925d6",
+@@ -209,8 +209,8 @@
+     "sources/xnu/EldenUiDispatch.inc": "7f5c40c16094ae5deec25cb56dadaaa02eb486034fbac613a25d75504b3b9d9b",
+     "sources/xnu/EldenUiDispatchCore.h": "961590a6e85e4cba95512e763d4627f46f7eb55fcc115d27d0ab66074df12b15",
+     "sources/xnu/kdebug.c": "e2d7d7f88a568ff5776c09d48f139d5bde2b1441da03b2c4562a45e16e5ca75d",
+-    "sources/xnu/kern_exec.c": "79172c808c463e12055575d214fc6866bc9cfd30043f228936fb6a4dac8ef998",
+-    "sources/xnu/kern_exit.c": "15fcee339d7ee7250f090ab5abfe8a0d7d94ccc2f3278524ac5bfc79b071f2b3",
++    "sources/xnu/kern_exec.c": "865e8740b0c5f9eb25cf9701714be4e9b7a3f5da1a0edb412caa761918087c38",
++    "sources/xnu/kern_exit.c": "bdac0d4cec65418b5fda0ec8e4b6f0957182d3197ebcb378b522faf18166db25",
+     "reconstruction/cores/QcomGeniSpi/GeniSpi.c": "2042cfc9647391e24d5a558202046425ac62a05adfc73afe769367b8374e3f91",
+     "reconstruction/cores/QcomGeniSpi/GeniSpi.h": "e73891e4571c5323bca27aaf987bafa002856dfa1dcee156ff31b119e2d3ae3c",
+     "reconstruction/cores/QcomGeniSpi/LICENSE": "45e326bc5ca67488a547a30fbb713f1303d2770b3340443ebcf38717a62534f9",
+@@ -735,7 +735,7 @@
+     "reconstruction/xnu-additions/iokit/DriverKit/queue_implementation.h": "c7b422e473562a7ecf5345bd4f739f7cfbfbcf4c7906fe7d6092675f4c12a5fd",
+     "reconstruction/xnu-additions/iokit/DriverKit/safe_allocation.h": "24fd13492d10747f8b4f00a7cb5b8973fcf3e3aa780e8c4ce3bf3a4bbc897d7b",
+     "reconstruction/xnu-additions/osfmk/kern/boot_progress.h": "3471ef0ecf211e9cd7113fbf68b20ef226b2f80330939b3530177e0a6071197d",
+-    "reconstruction/xnu-working-tree.patch": "328ade9d8547d53454315f277f49e6e539b24b31b455622dbbd2b5745687c7d4"
++    "reconstruction/xnu-working-tree.patch": "62e23dc09a8beb52fafd324b7f0519de626589b7a0480a22724497264fb7620e"
+   },
+   "excluded_generated_payloads": {
+     "xnu/EldenIconCpuPayload.h": "8fe7e098bf56d6d71ee02f885f1e5166c1ae95ad77497d0a08b30adf8835a143",
 diff --git a/profiles/v91/reconstruction/xnu-working-tree.patch b/profiles/v91/reconstruction/xnu-working-tree.patch
 index 34dd8f1..b4b72c2 100644
 --- a/profiles/v91/reconstruction/xnu-working-tree.patch
@@ -2330,6 +2387,21 @@ index 7422a69..c68070f 100644
      expect('original_kernelcache',ip['prelink']['original_kernelcache_sha256'])
      for tool in ('clang','llvm-objcopy'):
          if not (inputs['llvm']/tool).is_file():raise ValueError('LLVM tool missing: '+tool)
+diff --git a/tools/prepare_icon_agent_v91.py b/tools/prepare_icon_agent_v91.py
+index d52ec1a..f0ad9d6 100644
+--- a/tools/prepare_icon_agent_v91.py
++++ b/tools/prepare_icon_agent_v91.py
+@@ -7,7 +7,9 @@ dependency command, UUID and ad-hoc signature change. No deployment is performed
+ from pathlib import Path
+ import argparse,hashlib,json,plistlib,struct,subprocess,sys
+ 
+-ORIGINAL='dd01b74e4413e0bb72de4a62f3f7675deb5026cad79d376fde6570abd0d012f8'
++import json as _json
++_PLAN=_json.loads((Path(__file__).resolve().parents[1]/'profiles/v91/image-build/plan.json').read_text())
++ORIGINAL=_PLAN.get('original_agent_sha256','dd01b74e4413e0bb72de4a62f3f7675deb5026cad79d376fde6570abd0d012f8')
+ LIBRARY='f748e9cf601db43167eaf7736b0a161771b8c01eeb46860820604ccf892ac034'
+ HEADER='8fe7e098bf56d6d71ee02f885f1e5166c1ae95ad77497d0a08b30adf8835a143'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
 diff --git a/tools/reconstruct_v91.py b/tools/reconstruct_v91.py
 index 90ed42b..d0d9733 100644
 --- a/tools/reconstruct_v91.py
