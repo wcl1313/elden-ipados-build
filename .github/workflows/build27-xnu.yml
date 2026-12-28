@@ -82,6 +82,12 @@ jobs:
           assert old in s, 'patch loop not found'
           p.write_text(s.replace(old, new))
           print('kit patch glob removed')
+          # one pass must surface every failing translation unit, not the first one
+          s = p.read_text()
+          mk = 'make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}"'
+          assert mk in s, 'kernel make line not found'
+          p.write_text(s.replace(mk, 'make -k -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}"', 1))
+          print('make -k enabled')
           PYEOF
 
       - name: Build the kernel
