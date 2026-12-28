@@ -1,0 +1,52 @@
+name: fetch27
+run-name: fetch-ipados-27-inputs
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: toolchain
+        run: |
+          set -eux
+          XC=$(ls -d /Applications/Xcode_26.2*.app 2>/dev/null | head -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          brew install llvm@20 >/dev/null 2>&1 || true
+          ls -l /opt/homebrew/opt/llvm@20/bin/clang /opt/homebrew/opt/llvm@20/bin/llvm-objcopy || true
+      - name: download-ipsw
+        run: |
+          set -eux
+          URL='https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw'
+          mkdir -p work
+          cd work
+          curl -fL --retry 3 --retry-delay 5 -o ipsw.zip "$URL"
+          ls -l ipsw.zip
+          shasum -a 256 ipsw.zip
+          unzip -Z1 ipsw.zip | grep -Ei 'kernelcache|DeviceTree|TrustCache|\.dmg$' || true
+      - name: extract-kernel-inputs
+        run: |
+          set -eux
+          cd work
+          K=$(unzip -Z1 ipsw.zip | grep -Ei '^kernelcache' | head -1)
+          echo "KERNELCACHE_ENTRY=$K"
+          unzip -o -j ipsw.zip "$K" -d . >/dev/null
+          KC=$(basename "$K")
+          shasum -a 256 "$KC" | tee kernelcache.sha256
+          echo "EXPECTED_FROM_PROFILE=38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a"
+          for pat in '^DeviceTree' 'TrustCache'; do
+            E=$(unzip -Z1 ipsw.zip | grep -Ei "$pat" | head -3 || true)
+            echo "MATCH[$pat]: $E"
+          done
+          ls -l
+      - name: upload-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipados27-inputs-report
+          path: |
+            work/kernelcache.sha256
+            work/*.im4p
+          if-no-files-found: warn
