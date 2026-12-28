@@ -1,0 +1,1692 @@
+diff --git a/EXTERNAL_HEADERS/TrustCache/API.h b/EXTERNAL_HEADERS/TrustCache/API.h
+new file mode 100644
+index 0000000..d13cddf
+--- /dev/null
++++ b/EXTERNAL_HEADERS/TrustCache/API.h
+@@ -0,0 +1,188 @@
++#ifndef libTrustCache_API_h
++#define libTrustCache_API_h
++
++#include <sys/cdefs.h>
++__BEGIN_DECLS
++
++#include <stdint.h>
++#include <stdbool.h>
++#include <img4/firmware.h>
++#include <TrustCache/RawTypes.h>
++#include <TrustCache/Types.h>
++#include <TrustCache/TypesConfig.h>
++#include <TrustCache/Return.h>
++
++/**
++ * NOTE: This library does not enforce any concurrency by itself. To be safe in a multi-threaded
++ * environment, the caller must manually enforce concurrency on the runtime data structure as
++ * otherwise the library is susceptible to memory corruption from race conditions.
++ */
++
++/**
++ * Initialize a runtime to the default values.
++ *
++ * If the system supports read-only segments, and the runtime is allocated within the read-only
++ * segment, then this function needs to be called before the segment is enforced to be read-only.
++ * For more information, please look at <TrustCache/Types.h>.
++ */
++static inline void
++trustCacheInitializeRuntime(TrustCacheRuntime_t *runtime,
++                            TrustCacheMutableRuntime_t *mutableRT,
++                            bool allowSecondStaticTC,
++                            bool allowEngineeringTC,
++                            bool allowLegacyTC,
++                            const img4_runtime_t *image4RT)
++{
++    /* Zero out everything */
++    memset(runtime, 0, sizeof(*runtime));
++    memset(mutableRT, 0, sizeof(*mutableRT));
++
++    /* Set the mutable runtime pointer */
++    runtime->mutableRT = mutableRT;
++
++    /* Setup trust cache type permissions */
++    runtime->allowSecondStaticTC = allowSecondStaticTC;
++    runtime->allowEngineeringTC = allowEngineeringTC;
++    runtime->allowLegacyTC = allowLegacyTC;
++
++    /* Set the image4 runtime */
++    runtime->image4RT = image4RT;
++}
++
++/**
++ * Construct a trust cache object from some module bytes. The module is validated for
++ * correctness before being returned.
++ */
++TCReturn_t
++trustCacheConstructInvalid(TrustCache_t *trustCache,
++                           const uint8_t *moduleAddr,
++                           size_t moduleSize);
++
++/**
++ * Check the runtime for a trust cache which matches a particular UUID. Since we do
++ * not allow trust caches with duplocate UUIDs, there can only ever be a single trust
++ * cache with a particular UUID within the runtime.
++ */
++TCReturn_t
++trustCacheCheckRuntimeForUUID(const TrustCacheRuntime_t *runtime,
++                              const uint8_t checkUUID[kUUIDSize],
++                              const TrustCache_t **trustCacheRet);
++
++/**
++ * Add a trust cache module directly to the runtime. This function is used to add modules which
++ * don't need to be separately authenticated. Currently, the only trust cache types which can be
++ * used with this function are static and engineering trust caches.
++ *
++ * If the system supports read-only segments, and the runtime is allocated within the read-only
++ * segment, then this function needs to be called before the segment is enforced to be read-only.
++ * For more information, please look at <TrustCache/Types.h>.
++ */
++TCReturn_t
++trustCacheLoadModule(TrustCacheRuntime_t *runtime,
++                     const TCType_t type,
++                     TrustCache_t *trustCache,
++                     const uintptr_t dataAddr,
++                     const size_t dataSize);
++
++/**
++ * Load a trust cache onto the system. This function validates the trust cache for a proper
++ * signature and adds it to the runtime.
++ *
++ * Both the payload and the manifest must be provided and they will be validated as image4
++ * objects.
++ */
++TCReturn_t
++trustCacheLoad(TrustCacheRuntime_t *runtime,
++               TCType_t type,
++               TrustCache_t *trustCache,
++               const uintptr_t payloadAddr,
++               const size_t payloadSize,
++               const uintptr_t manifestAddr,
++               const size_t manifestSize);
++
++/**
++ * Extract an image4 artifact from an image4 file or an image4 payload and extract the
++ * trust cache module embedded within it. The module is validated for correctness
++ * before being returned, however the image4 signature is not verified.
++ *
++ * The returned trust cache object is marked with an invalid type.
++ */
++TCReturn_t
++trustCacheExtractModule(TrustCache_t *trustCache,
++                        const uint8_t *dataAddr,
++                        size_t dataSize);
++
++/**
++ * Query a  trust cache for a particular CDHash. The returned token can then be used to
++ * query further attributes from the matched entry.
++ */
++TCReturn_t
++trustCacheQuery(const TrustCacheRuntime_t *runtime,
++                TCQueryType_t queryType,
++                const uint8_t CDHash[kTCEntryHashSize],
++                TrustCacheQueryToken_t *queryToken);
++
++/**
++ * Get the module bytes backng a trust cache object. The environment may have chosen
++ * to allocate the module bytes within read-only memory, so the bytes returned may
++ * not be mutable.
++ */
++TCReturn_t
++trustCacheGetModule(const TrustCache_t *trustCache,
++                    const uint8_t **moduleAddrRet,
++                    size_t *moduleSizeRet);
++
++/**
++ * Get the UUID of the trust cache module represented by the wrapped trust cache object.
++ */
++TCReturn_t
++trustCacheGetUUID(const TrustCache_t *trustCache,
++                  uint8_t returnUUID[kUUIDSize]);
++
++/**
++ * Get the capabilities of a trust cache. This function can be used to query which fields a given
++ * trust cache supports.
++ *
++ * The fields which are supported are based on the version of the trust cache module.
++ */
++TCReturn_t
++trustCacheGetCapabilities(const TrustCache_t *trustCache,
++                          TCCapabilities_t *capabilities);
++
++/**
++ * Acquire the trust cache type for a query token.
++ */
++TCReturn_t
++trustCacheQueryGetTCType(const TrustCacheQueryToken_t *queryToken,
++                         TCType_t *typeRet);
++
++/**
++ * Acquire the capabilities of the trust cache through a query token.
++ */
++TCReturn_t
++trustCacheQueryGetCapabilities(const TrustCacheQueryToken_t *queryToken,
++                               TCCapabilities_t *capabilities);
++
++/**
++ * Acquire the hash type for the CDHash through a query token.
++ */
++TCReturn_t
++trustCacheQueryGetHashType(const TrustCacheQueryToken_t *queryToken,
++                           uint8_t *hashTypeRet);
++
++/**
++ * Acquire the flags for a trust cache entry through a query token.
++ */
++TCReturn_t
++trustCacheQueryGetFlags(const TrustCacheQueryToken_t *queryToken,
++                        uint64_t *flagsRet);
++
++/**
++ * Acquire the constraint category for a trust cache entry through a query token.
++ */
++TCReturn_t
++trustCacheQueryGetConstraintCategory(const TrustCacheQueryToken_t *queryToken,
++                                     uint8_t *constraintCategoryRet);
++
++__END_DECLS
++#endif /* libTrustCache_API_h */
+diff --git a/EXTERNAL_HEADERS/TrustCache/RawTypes.h b/EXTERNAL_HEADERS/TrustCache/RawTypes.h
+new file mode 100644
+index 0000000..16b684e
+--- /dev/null
++++ b/EXTERNAL_HEADERS/TrustCache/RawTypes.h
+@@ -0,0 +1,103 @@
++#ifndef libTrustCache_RawTypes_h
++#define libTrustCache_RawTypes_h
++
++#include <sys/cdefs.h>
++__BEGIN_DECLS
++
++#include <stdint.h>
++#include <corecrypto/ccsha1.h>
++
++/*
++ * CDHashes in the trust cache are always truncated to the length of a SHA1 hash.
++ */
++#define kTCEntryHashSize CCSHA1_OUTPUT_SIZE
++
++/* UUIDs are always 16 bytes */
++#define kUUIDSize 16
++
++/* Versions supported by the library */
++enum {
++    kTCVersion0 = 0x0,
++    kTCVersion1 = 0x1,
++    kTCVersion2 = 0x2,
++
++    kTCVersionTotal,
++};
++
++/* Flags for the trust cache look ups */
++enum {
++    kTCFlagAMFID = 0x01,
++    kTCFlagANEModel = 0x02,
++};
++
++typedef struct _TrustCacheModuleBase {
++    /* The version for this trust cache module */
++    uint32_t version;
++} __attribute__((packed)) TrustCacheModuleBase_t;
++
++#pragma mark Trust Cache Version 0
++
++typedef uint8_t TrustCacheEntry0_t[kTCEntryHashSize];
++
++typedef struct _TrustCacheModule0 {
++    /* Must be 0 */
++    uint32_t version;
++
++    /* ID which uniquely identifies the trust cache */
++    uint8_t uuid[kUUIDSize];
++
++    /* The number of entries present in the trust cache */
++    uint32_t numEntries;
++
++    /* Dynamic data containing all the entries */
++    TrustCacheEntry0_t entries[0];
++} __attribute__((packed)) TrustCacheModule0_t;
++
++#pragma mark Trust Cache Version 1
++
++typedef struct _TrustCacheEntry1 {
++    uint8_t CDHash[kTCEntryHashSize];
++    uint8_t hashType;
++    uint8_t flags;
++} __attribute__((packed)) TrustCacheEntry1_t;
++
++typedef struct _TrustCacheModule1 {
++    /* Must be 1 */
++    uint32_t version;
++
++    /* ID which uniquely identifies the trust cache */
++    uint8_t uuid[kUUIDSize];
++
++    /* The number of entries present in the trust cache */
++    uint32_t numEntries;
++
++    /* Dynamic data containing all the entries */
++    TrustCacheEntry1_t entries[0];
++} __attribute__((packed)) TrustCacheModule1_t;
++
++#pragma mark Trust Cache Version 2
++
++typedef struct _TrustCacheEntry2 {
++    uint8_t CDHash[kTCEntryHashSize];
++    uint8_t hashType;
++    uint8_t flags;
++    uint8_t constraintCategory;
++    uint8_t reserved0;
++} __attribute__((packed)) TrustCacheEntry2_t;
++
++typedef struct _TrustCacheModule2 {
++    /* Must be 2 */
++    uint32_t version;
++
++    /* ID which uniquely identifies the trust cache */
++    uint8_t uuid[kUUIDSize];
++
++    /* The number of entries present in the trust cache */
++    uint32_t numEntries;
++
++    /* Dynamic data containing all the entries */
++    TrustCacheEntry2_t entries[0];
++} __attribute__((packed)) TrustCacheModule2_t;
++
++__END_DECLS
++#endif /* libTrustCache_RawTypes_h */
+diff --git a/EXTERNAL_HEADERS/TrustCache/Return.h b/EXTERNAL_HEADERS/TrustCache/Return.h
+new file mode 100644
+index 0000000..440a53c
+--- /dev/null
++++ b/EXTERNAL_HEADERS/TrustCache/Return.h
+@@ -0,0 +1,123 @@
++#ifndef libTrustCache_Return_h
++#define libTrustCache_Return_h
++
++#include <sys/cdefs.h>
++__BEGIN_DECLS
++
++#include <stdint.h>
++
++/* Components which can return information from the library */
++enum {
++    kTCComponentLoadModule = 0x00,
++    kTCComponentLoad = 0x01,
++    kTCComponentImage4Validate = 0x02,
++    kTCComponentImage4Callback = 0x03,
++    kTCComponentConstructInvalid = 0x04,
++    kTCComponentCheckRuntimeForUUID = 0x05,
++    kTCComponentExtractModule = 0x06,
++    kTCComponentGetUUID = 0x07,
++    kTCComponentGetModule = 0x08,
++
++    /* Query Functions */
++    kTCComponentQuery = 0x10,
++    kTCComponentQueryChain = 0x11,
++    kTCComponentQueryRuntime = 0x12,
++    kTCComponentQueryTCType = 0x13,
++    kTCComponentQueryHashType = 0x14,
++    kTCComponentQueryFlags = 0x15,
++    kTCComponentQueryConstraintCategory = 0x16,
++
++    /* Module based */
++    kTCComponentQueryModule = 0x40,
++    kTCComponentValidateModule = 0x41,
++    kTCComponentQueryModule0 = 0x42,
++    kTCComponentValidateModule0 = 0x43,
++    kTCComponentQueryModule1 = 0x44,
++    kTCComponentValidateModule1 = 0x45,
++    kTCComponentQueryModule2 = 0x46,
++    kTCComponentValidateModule2 = 0x47,
++    kTCComponentModuleCapabilities = 0x48,
++
++    /* Other functions which can return a value */
++    kTCComponentLinkedListAddHead = 0x80,
++    kTCComponentLinkedListRemove = 0x81,
++    kTCComponentExtractImage4Payload = 0x82,
++
++    /* Cannot exceed this value */
++    kTCComponentTotal = 0xFF,
++};
++
++/* Error types which can be returned from the library */
++enum {
++    kTCReturnSuccess = 0x00,
++
++    /* Generic error condition - avoid using this */
++    kTCReturnError = 0x01,
++
++    /* Specific error conditions */
++    kTCReturnOverflow = 0x20,
++    kTCReturnUnsupported = 0x21,
++    kTCReturnInvalidModule = 0x22,
++    kTCReturnDuplicate = 0x23,
++    kTCReturnNotFound = 0x24,
++    kTCReturnInvalidArguments = 0x25,
++    kTCReturnInsufficientLength = 0x26,
++    kTCReturnNotPermitted = 0x27,
++    kTCReturnLinkedListCorrupted = 0x28,
++
++    /* Image 4 return errors */
++    kTCReturnImage4Expired = 0xA0,
++    kTCReturnImage4UnknownFormat = 0xA1,
++    kTCReturnImage4WrongObject = 0xA2,
++    kTCReturnImage4WrongCrypto = 0xA3,
++    kTCReturnImage4ManifestViolation = 0xA4,
++    kTCReturnImage4PayloadViolation = 0xA5,
++    kTCReturnImage4PermissionDenied = 0xA6,
++    kTCReturnImage4NoChipAvailable = 0xA7,
++    kTCReturnImage4NoNonceAvailable = 0xA8,
++    kTCReturnImage4NoDeviceAvailable = 0xA9,
++    kTCReturnImage4DecodeError = 0xAA,
++    kTCReturnImage4UnknownError = 0xAF,
++
++    /* Cannot exceed this value */
++    kTCReturnTotal = 0xFF
++};
++
++typedef struct _TCReturn {
++    union {
++        /* Raw 32 bit representation of the return code */
++        uint32_t rawValue;
++
++        /* Formatted representation of the return code */
++        struct {
++            /* Component of the library which is returning the code */
++            uint8_t component;
++
++            /* Error code which is being returned */
++            uint8_t error;
++
++            /* Unique error path within the component */
++            uint16_t uniqueError;
++        } __attribute__((packed));
++    } __attribute__((packed));
++} __attribute__((packed)) TCReturn_t;
++
++/* Ensure the size of the structure remains as expected */
++_Static_assert(sizeof(TCReturn_t) == sizeof(uint32_t), "TCReturn_t is not 32 bits large");
++
++static inline TCReturn_t
++buildTCRet(uint8_t component,
++           uint8_t error,
++           uint16_t uniqueError)
++{
++    TCReturn_t ret = {
++        .component = component,
++        .error = error,
++        .uniqueError = uniqueError
++    };
++
++    return ret;
++}
++
++__END_DECLS
++#endif /* libTrustCache_Return_h */
+diff --git a/EXTERNAL_HEADERS/TrustCache/Types.h b/EXTERNAL_HEADERS/TrustCache/Types.h
+new file mode 100644
+index 0000000..f3412f3
+--- /dev/null
++++ b/EXTERNAL_HEADERS/TrustCache/Types.h
+@@ -0,0 +1,320 @@
++#ifndef libTrustCache_Types_h
++#define libTrustCache_Types_h
++
++#include <sys/cdefs.h>
++__BEGIN_DECLS
++
++#include <stdint.h>
++#include <img4/firmware.h>
++#include <TrustCache/RawTypes.h>
++
++typedef uint8_t TCType_t;
++enum {
++    /*
++     * These types of trust caches are always loaded as modules. Their validation
++     * is done externally by upper-level software.
++     *
++     * Static trust caches are bundled with the operating system and are the primary
++     * method of denoting platform trust. Engineering trust caches are similar to
++     * static trust caches except that they can be created by engineers at their
++     * desk as a root for a static trust cache. Legacy trust caches are image3 signed
++     * modules. This library does not support validating image3 signatures, so it
++     * accepts the trust caches only as direct modules. These are still considered
++     * loadable trust caches.
++     */
++    kTCTypeStatic = 0x00,
++    kTCTypeEngineering = 0x01,
++    kTCTypeLegacy = 0x02,
++
++    /*
++     * Do NOT change the order of the types listed here. This header is shared across
++     * a variety of projects and they update at different cadences. Adding a new type
++     * requires appending to the end of the enumeration, instead of insertion in the
++     * middle somewhere.
++     */
++
++    /*
++     * Type: Personalized
++     * These are engineering roots which are only ever valid for development devices.
++     * These can be created by engineers at their desks for testing software.
++     */
++    kTCTypeDTRS = 0x03,
++
++    /*
++     * Type: Personalized
++     * These are loadable trust caches which are viable for all kinds of devices and
++     * can be used for testing, but also for shipping code in production devices.
++     */
++    kTCTypeLTRS = 0x04,
++
++    /*
++     * Type: Personalized
++     * Used by disk images which are used to supply platform code for a number of use
++     * cases, including the multidude of disk images supplied for engineering use-cases
++     * such as the factoey disk image.
++     */
++    kTCTypePersonalizedDiskImage = 0x05,
++
++    /*
++     * Type: Categorized
++     * Developer disk images which are personalized per device. These have a different
++     * tag than standard loadable trust caches and helps differentiate them. However,
++     * these were never productionized and are for all purposes, retired.
++     */
++    kTCTypeDeveloperDiskImage = 0x06,
++
++    /*
++     * Type: Personalized
++     * These trust caches are similar to a personalized LTRS trust cache type except
++     * they are personalized against a long lived nonce, allowing these to remain
++     * useable across reboots of the system.
++     */
++    kTCTypeLTRSWithDDINonce = 0x07,
++
++    /*
++     * Type: Personalized
++     * These trust cache types are used to authenticate code shipped in Cryptexes for
++     * security research devices. Outside of the SRD, these are also used in some data
++     * center use cases which deploy code through Cryptexes.
++     */
++    kTCTypeCryptex = 0x08,
++
++    /*
++     * Type: Personalized (against supplemental root)
++     * These are special trust caches which validate against a supplemental root beyond
++     * Tatsu. These are only meant for special deployments within some data centers.
++     *
++     * NOTE: This type is deprecated in favor of the newer Supplemental Persistent
++     * and Supplemental Ephemeral types.
++     */
++    kTCTypeEphemeralCryptex = 0x09,
++
++    /*
++     * Type: Global
++     * OTA updates ship an update brain to assist with the OS update. The brain is some
++     * code with platform privileges which can do whatever the current OS needs it to do
++     * in order to update the system.
++     */
++    kTCTypeUpdateBrain = 0x0A,
++
++    /*
++     * Type: Global
++     * Trust caches which are loaded by the Install Assistant on macOS in order to help
++     * with installing macOS.
++     */
++    kTCTypeInstallAssistant = 0x0B,
++
++    /*
++     * Type: Global
++     * These are used by macOS systems to ship a bootability brain. The bootability brain
++     * is a piece of code which helps determine if macOS systems of a different version
++     * are bootable or not. The brain is useful because the logic for determining that a
++     * system is bootable or not differs with each release.
++     */
++    kTCTypeBootabilityBrain = 0x0C,
++
++    /*
++     * Type: Personalized (against Cryptex 1 Boot/Preboot environments)
++     * These trust cache types are used by SPLAT at different stages of the boot pipeline
++     * for loading code responsible for system boot up, such as the shared cache.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeCryptex1BootOS = 0x0D,
++    kTCTypeCryptex1BootApp = 0x0E,
++    kTCTypeCryptex1PreBootApp = 0x0F,
++
++    /*
++     * Type: Global
++     * These are disk images which are globally signed against the FF00 chip environment.
++     * They are used when disk images want to supply code for devices across the fleet
++     * without requiring individual personalization for each.
++     *
++     * The developer disk image is supplied through this mechanism as well, as of January
++     * 5th, 2022.
++     */
++    kTCTypeGlobalDiskImage = 0x10,
++
++    /*
++     * Type: Personalized (Cryptex1 mobile asset brain)
++     * The mobile asset brain contains the core logic for mobileassetd, which is a system
++     * daemon responsible for downloading and maintaining assets on the device. The brain
++     * is meant to be back-deployable, which is what the trust cache helps with.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeMobileAssetBrain = 0x11,
++
++    /*
++     * Type: Personalized (Cryptex1 boot reduced)
++     * Safari is backported to older builds. Since Safari is now moving to a SPLAT based
++     * mount volume, we need to support loading a trust cache which is used to mount and
++     * run Safari from the future.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeSafariDownlevel = 0x12,
++
++    /*
++     * Type: Personalized (Cryptex 1 Preboot)
++     * This trust cache type is used for the semi-SPLAT use-case for loading the new dyld
++     * shared cache onto the platform, along with some other system libraries. This is
++     * only required for macOS.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeCryptex1PreBootOS = 0x13,
++
++    /*
++     * Type: Personalized (Supplemental Root)
++     * Persistent trust caches which are signed by an authority different from Tatsu.
++     * These are only required for deployment on darwinOS platforms.
++     */
++    kTCTypeSupplementalPersistent = 0x14,
++
++    /*
++     * Type: Personalized (Supplemental Root)
++     * Ephemeral trust caches which are signed by an authority different from Tatsu.
++     * These are only required for deployment on darwinOS platforms.
++     */
++    kTCTypeSupplementalEphemeral = 0x15,
++
++    /*
++     * Type: Personalized (Cryptex1 Generic)
++     * This type can be used by the assortment of PDIs we ship. Each PDI train can opt
++     * into allocating a Cryptex1 sub-type for itself, and then ship on the OS being
++     * signed by the Cryptex1 generic environment. This allows the PDI to adopt Cryptex1
++     * personalization without requiring a new bespoke trust cache type.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeCryptex1Generic = 0x16,
++
++    /*
++     * Type: Personalized (Cryptex1 Generic Supplemental)
++     * Similar to the kTCTypeCryptex1Generic type except the manifest is signed by the
++     * supplemental root of trust. Only viable for some data center use-cases.
++     *
++     * The personalization uses a Cryptex1 nonce domain, which is embedded within the
++     * manifest itself.
++     */
++    kTCTypeCryptex1GenericSupplemental = 0x17,
++
++    kTCTypeTotal,
++
++    /* Invalid type */
++    kTCTypeInvalid = 0xFF,
++};
++
++/* Availability macros for different trust cache types */
++#define kLibTrustCacheHasCryptex1BootOS 1
++#define kLibTrustCacheHasCryptex1BootApp 1
++#define kLibTrustCacheHasCryptex1PreBootApp 1
++#define kLibTrustCacheHasMobileAssetBrain 1
++#define kLibTrustCacheHasSafariDownlevel 1
++#define kLibTrustCacheHasCryptex1PreBootOS 1
++#define kLibTrustCacheHasSupplementalPersistent 1
++#define kLibTrustCacheHasSupplementalEphemeral 1
++#define kLibTrustCacheHasCryptex1Generic 1
++#define kLibTrustCacheHasCryptex1GenericSupplemental 1
++
++typedef struct _TrustCache {
++    /* Linked list linkage for the trust cache */
++    struct _TrustCache *next;
++    struct _TrustCache *prev;
++
++    /* The type of this trust cache */
++    TCType_t type;
++
++    /* TODO: Add reference counts when we support unloading */
++
++    /* The trust cache module itself */
++    size_t moduleSize;
++    const TrustCacheModuleBase_t *module;
++} TrustCache_t;
++
++typedef uint8_t TCQueryType_t;
++enum {
++    /* Query all types of trust caches in the runtime */
++    kTCQueryTypeAll = 0x00,
++
++    /* Static query type includes engineering trust caches */
++    kTCQueryTypeStatic = 0x01,
++
++    /* Most first party trust cache types are loadable ones */
++    kTCQueryTypeLoadable = 0x02,
++
++    kTCQueryTypeTotal,
++};
++
++typedef uint64_t TCCapabilities_t;
++enum {
++    /* Supports no capabilities */
++    kTCCapabilityNone = 0,
++
++    /* Supports the hash type field */
++    kTCCapabilityHashType = (1 << 0),
++
++    /* Supports the flags field */
++    kTCCapabilityFlags = (1 << 1),
++
++    /* Supports the constraints category field */
++    kTCCapabilityConstraintsCategory = (1 << 2),
++};
++
++typedef struct _TrustCacheQueryToken {
++    /* Trust cache where query was found */
++    const TrustCache_t *trustCache;
++
++    /* Entry within the trust cache where query was found */
++    const void *trustCacheEntry;
++} TrustCacheQueryToken_t;
++
++/*
++ * The runtime data structure is setup in a very special way. To make use of HW mitigations
++ * offered by the silicon, the runtime can be placed in a region which is locked down by the
++ * HW at some commit point. This theoretically allows the static and the engineering trust
++ * caches to be locked down and immutable if the storage for the trust cache data structure
++ * is also allocated within this same immutable memory segment.
++ *
++ * At the same time, we need to be able to support dynamically loaded trust caches on the
++ * system. We can't keep a list head within the runtime for these trust caches, since that
++ * head will be locked down when the runtime is locked, preventing us from adding a new link
++ * in the chain. To solve this, the runtime instead stores a pointer to a wrapped data structure.
++ * This pointer itself is locked down and can't be changed, but the contents of the wrapped
++ * structure are mutable, making it a good place to store the linked list head.
++ */
++
++/* Data structure expected to be stored within mutable memory */
++typedef struct _TrustCacheMutableRuntime {
++    /* Loadable trust caches on the system */
++    TrustCache_t *loadableTCHead;
++} TrustCacheMutableRuntime_t;
++
++/* Data structure expected to be stored within immutable memory */
++typedef struct _TrustCacheRuntime {
++    /* Runtime to use for image 4 object verification */
++    const img4_runtime_t *image4RT;
++
++    /* Configuration for trust cache types */
++    bool allowSecondStaticTC;
++    bool allowEngineeringTC;
++    bool allowLegacyTC;
++
++    /* Static trust cache for the system */
++    TrustCache_t *staticTCHead;
++
++    /* Engineering trust caches for the system */
++    TrustCache_t *engineeringTCHead;
++
++    /* Mutable runtime instance */
++    TrustCacheMutableRuntime_t *mutableRT;
++} TrustCacheRuntime_t;
++
++__END_DECLS
++#endif /* libTrustCache_Types_h */
+diff --git a/EXTERNAL_HEADERS/TrustCache/TypesConfig.h b/EXTERNAL_HEADERS/TrustCache/TypesConfig.h
+new file mode 100644
+index 0000000..d93e8b0
+--- /dev/null
++++ b/EXTERNAL_HEADERS/TrustCache/TypesConfig.h
+@@ -0,0 +1,389 @@
++#ifndef libTrustCache_TypesConfig_h
++#define libTrustCache_TypesConfig_h
++
++#include <sys/cdefs.h>
++__BEGIN_DECLS
++
++#include <TrustCache/Types.h>
++
++#if XNU_KERNEL_PRIVATE
++/*
++ * The AppleImage4 API definitions are accessed through the 'img4if' indirection
++ * layer within XNU itself. Kernel extensions can access them directly from the
++ * AppleImage4 headers.
++ */
++#include <libkern/img4/interface.h>
++#endif
++
++#if !XNU_KERNEL_PRIVATE
++/*
++ * XNU does not make this header available and uses different availability macros
++ * than kernel extensions or base user-space applications.
++ */
++#include <TargetConditionals.h>
++#endif
++
++#pragma mark Chip Environments
++
++static const img4_chip_t*
++chipEnvironmentPersonalized(void) {
++    return img4_chip_select_personalized_ap();
++}
++
++static const img4_chip_t*
++chipEnvironmentCategorized(void) {
++    return img4_chip_select_categorized_ap();
++}
++
++static const img4_chip_t*
++chipEnvironmentGlobalFF00(void) {
++    return IMG4_CHIP_AP_SOFTWARE_FF00;
++}
++
++static const img4_chip_t*
++chipEnvironmentGlobalFF01(void) {
++    return IMG4_CHIP_AP_SOFTWARE_FF01;
++}
++
++static const img4_chip_t*
++chipEnvironmentGlobalFF06(void) {
++    return IMG4_CHIP_AP_SOFTWARE_FF06;
++}
++
++static const img4_chip_t*
++chipEnvironmentEphemeralCryptex(void) {
++    return IMG4_CHIP_AP_SUPPLEMENTAL;
++}
++
++static const img4_chip_t*
++chipEnvironmentCryptex1Boot(void) {
++#if IMG4_API_VERSION >= 20211126
++    return img4_chip_select_cryptex1_boot();
++#else
++    return NULL;
++#endif
++}
++
++static const img4_chip_t*
++chipEnvironmentCryptex1PreBoot(void) {
++#if IMG4_API_VERSION >= 20211126
++    return img4_chip_select_cryptex1_preboot();
++#else
++    return NULL;
++#endif
++}
++
++static const img4_chip_t*
++chipEnvironmentCryptex1MobileAsset(void) {
++#if IMG4_API_VERSION >= 20211126
++    return IMG4_CHIP_CRYPTEX1_ASSET;
++#else
++    return NULL;
++#endif
++}
++
++static const img4_chip_t*
++chipEnvironmentSafariDownlevel(void) {
++#if IMG4_API_VERSION >= 20211126
++    return IMG4_CHIP_CRYPTEX1_BOOT_REDUCED;
++#else
++    return NULL;
++#endif
++}
++
++static const img4_chip_t*
++chipEnvironmentSupplemental(void) {
++    return IMG4_CHIP_AP_SUPPLEMENTAL;
++}
++
++static const img4_chip_t*
++chipEnvironmentCryptex1Generic(void) {
++#if IMG4_API_VERSION >= 20221202
++    return IMG4_CHIP_CRYPTEX1_GENERIC;
++#else
++    return NULL;
++#endif
++}
++
++static const img4_chip_t*
++chipEnvironmentCryptex1GenericSupplemental(void) {
++#if IMG4_API_VERSION >= 20221202
++    return IMG4_CHIP_CRYPTEX1_GENERIC_SUPPLEMENTAL;
++#else
++    return NULL;
++#endif
++}
++
++#pragma mark Nonce Domains
++
++static const img4_nonce_domain_t*
++nonceDomainTrustCache(void) {
++    return IMG4_NONCE_DOMAIN_TRUST_CACHE;
++}
++
++static const img4_nonce_domain_t*
++nonceDomainDDI(void) {
++    return IMG4_NONCE_DOMAIN_DDI;
++}
++
++static const img4_nonce_domain_t*
++nonceDomainCryptex(void) {
++    return IMG4_NONCE_DOMAIN_CRYPTEX;
++}
++
++static const img4_nonce_domain_t*
++nonceDomainEphemeralCryptex(void) {
++    return IMG4_NONCE_DOMAIN_EPHEMERAL_CRYPTEX;
++}
++
++static const img4_nonce_domain_t*
++nonceDomainPDI(void) {
++    return IMG4_NONCE_DOMAIN_PDI;
++}
++
++#pragma mark Firmware Flags
++
++static img4_firmware_flags_t
++firmwareFlagsDTRS(void) {
++    return IMG4_FIRMWARE_FLAG_RESPECT_AMNM;
++}
++
++static img4_firmware_flags_t
++firmwareFlagsSplat(void) {
++#if XNU_TARGET_OS_OSX && (defined(__arm__) || defined(__arm64__))
++    return IMG4_FIRMWARE_FLAG_SUBSEQUENT_STAGE;
++#elif defined(TARGET_OS_OSX) && TARGET_OS_OSX && (TARGET_CPU_ARM || TARGET_CPU_ARM64)
++    return IMG4_FIRMWARE_FLAG_SUBSEQUENT_STAGE;
++#else
++    return IMG4_FIRMWARE_FLAG_INIT;
++#endif
++}
++
++#pragma mark Type Configuration
++
++typedef struct _TrustCacheTypeConfig {
++    /* Chip environment to use for validation */
++    const img4_chip_t* (*chipEnvironment)(void);
++
++    /* Nonce domain for anti-replay */
++    const img4_nonce_domain_t* (*nonceDomain)(void);
++
++    /* Four CC identifier for this type */
++    img4_4cc_t fourCC;
++
++    /* Firmware flags to add for this configuration */
++    img4_firmware_flags_t (*firmwareFlags)(void);
++
++    /*
++     * Higher level policy imposes restrictions on which process can load
++     * which trust cache. These restrictions are enforced through the use
++     * of the entitlement "com.apple.private.pmap.load-trust-cache". The
++     * value here is the required value of the above entitlement.
++     */
++    const char *entitlementValue;
++} TrustCacheTypeConfig_t;
++
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wfour-char-constants"
++
++static const TrustCacheTypeConfig_t TCTypeConfig[kTCTypeTotal] = {
++    /* Static trust caches are loaded as raw modules */
++    [kTCTypeStatic] = {
++        .chipEnvironment = NULL,
++        .nonceDomain = NULL,
++        .fourCC = 0,
++        .firmwareFlags = NULL,
++        .entitlementValue = NULL
++    },
++
++    /* Engineering trust caches are loaded as raw modules */
++    [kTCTypeEngineering] = {
++        .chipEnvironment = NULL,
++        .nonceDomain = NULL,
++        .fourCC = 0,
++        .firmwareFlags = NULL,
++        .entitlementValue = NULL
++    },
++
++    /* Legacy trust caches are loaded as raw modules */
++    [kTCTypeLegacy] = {
++        .chipEnvironment = NULL,
++        .nonceDomain = NULL,
++        .fourCC = 0,
++        .firmwareFlags = NULL,
++        .entitlementValue = NULL
++    },
++
++    [kTCTypeDTRS] = {
++        .chipEnvironment = chipEnvironmentPersonalized,
++        .nonceDomain = NULL,
++        .fourCC = 'dtrs',
++        .firmwareFlags = firmwareFlagsDTRS,
++        .entitlementValue = "personalized.engineering-root"
++    },
++
++    [kTCTypeLTRS] = {
++        .chipEnvironment = chipEnvironmentPersonalized,
++        .nonceDomain = nonceDomainTrustCache,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.trust-cache"
++    },
++
++    [kTCTypePersonalizedDiskImage] = {
++        .chipEnvironment = chipEnvironmentPersonalized,
++        .nonceDomain = nonceDomainPDI,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.pdi"
++    },
++
++    [kTCTypeDeveloperDiskImage] = {
++        .chipEnvironment = chipEnvironmentCategorized,
++        .nonceDomain = nonceDomainDDI,
++        .fourCC = 'trdv',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.ddi"
++    },
++
++    [kTCTypeLTRSWithDDINonce] = {
++        .chipEnvironment = chipEnvironmentPersonalized,
++        .nonceDomain = nonceDomainDDI,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.ddi"
++    },
++
++    [kTCTypeCryptex] = {
++        .chipEnvironment = chipEnvironmentPersonalized,
++        .nonceDomain = nonceDomainCryptex,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.cryptex-research"
++    },
++
++    [kTCTypeEphemeralCryptex] = {
++        .chipEnvironment = chipEnvironmentEphemeralCryptex,
++        .nonceDomain = nonceDomainEphemeralCryptex,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.ephemeral-cryptex"
++    },
++
++    [kTCTypeUpdateBrain] = {
++        .chipEnvironment = chipEnvironmentGlobalFF00,
++        .nonceDomain = NULL,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "global.ota-update-brain"
++    },
++
++    [kTCTypeInstallAssistant] = {
++        .chipEnvironment = chipEnvironmentGlobalFF01,
++        .nonceDomain = NULL,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "global.install-assistant"
++    },
++
++    [kTCTypeBootabilityBrain] = {
++        .chipEnvironment = chipEnvironmentGlobalFF06,
++        .nonceDomain = NULL,
++        .fourCC = 'trbb',
++        .firmwareFlags = NULL,
++        .entitlementValue = "global.bootability-brain"
++    },
++
++    [kTCTypeCryptex1BootOS] = {
++        .chipEnvironment = chipEnvironmentCryptex1Boot,
++        .nonceDomain = NULL,
++        .fourCC = 'trcs',
++        .firmwareFlags = firmwareFlagsSplat,
++        .entitlementValue = "cryptex1.boot.os"
++    },
++
++    [kTCTypeCryptex1BootApp] = {
++        .chipEnvironment = chipEnvironmentCryptex1Boot,
++        .nonceDomain = NULL,
++        .fourCC = 'trca',
++        .firmwareFlags = firmwareFlagsSplat,
++        .entitlementValue = "cryptex1.boot.app"
++    },
++
++    [kTCTypeCryptex1PreBootApp] = {
++        .chipEnvironment = chipEnvironmentCryptex1PreBoot,
++        .nonceDomain = NULL,
++        .fourCC = 'trca',
++        .firmwareFlags = firmwareFlagsSplat,
++        .entitlementValue = "cryptex1.preboot.app"
++    },
++
++    [kTCTypeGlobalDiskImage] = {
++        .chipEnvironment = chipEnvironmentGlobalFF00,
++        .nonceDomain = NULL,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "global.pdi"
++    },
++
++    [kTCTypeMobileAssetBrain] = {
++        .chipEnvironment = chipEnvironmentCryptex1MobileAsset,
++        .nonceDomain = NULL,
++        .fourCC = 'trab',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.mobile-asset-brain"
++    },
++
++    [kTCTypeSafariDownlevel] = {
++        .chipEnvironment = chipEnvironmentSafariDownlevel,
++        .nonceDomain = NULL,
++        .fourCC = 'trca',
++        .firmwareFlags = NULL,
++        .entitlementValue = "cryptex1.safari-downlevel"
++    },
++
++    [kTCTypeCryptex1PreBootOS] = {
++        .chipEnvironment = chipEnvironmentCryptex1PreBoot,
++        .nonceDomain = NULL,
++        .fourCC = 'trcs',
++        .firmwareFlags = firmwareFlagsSplat,
++        .entitlementValue = "cryptex1.preboot.os"
++    },
++
++    [kTCTypeSupplementalPersistent] = {
++        .chipEnvironment = chipEnvironmentSupplemental,
++        .nonceDomain = nonceDomainDDI,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.supplemental-persistent"
++    },
++
++    [kTCTypeSupplementalEphemeral] = {
++        .chipEnvironment = chipEnvironmentSupplemental,
++        .nonceDomain = nonceDomainPDI,
++        .fourCC = 'ltrs',
++        .firmwareFlags = NULL,
++        .entitlementValue = "personalized.supplemental-ephemeral"
++    },
++
++    [kTCTypeCryptex1Generic] = {
++        .chipEnvironment = chipEnvironmentCryptex1Generic,
++        .nonceDomain = NULL,
++        .fourCC = 'gtcd',
++        .firmwareFlags = NULL,
++        .entitlementValue = "cryptex1.generic"
++    },
++
++    [kTCTypeCryptex1GenericSupplemental] = {
++        .chipEnvironment = chipEnvironmentCryptex1GenericSupplemental,
++        .nonceDomain = NULL,
++        .fourCC = 'gtcd',
++        .firmwareFlags = NULL,
++        .entitlementValue = "cryptex1.generic.supplemental"
++    }
++};
++
++#pragma GCC diagnostic pop
++
++__END_DECLS
++#endif /* libTrustCache_TypesConfig_h */
+diff --git a/bsd/kern/EldenIconCpuCommon.inc b/bsd/kern/EldenIconCpuCommon.inc
+new file mode 100644
+index 0000000..59c27db
+--- /dev/null
++++ b/bsd/kern/EldenIconCpuCommon.inc
+@@ -0,0 +1,80 @@
++// SPDX-License-Identifier: MIT
++#include "EldenIconCpuPaths.h"
++static volatile unsigned elden_icon_cpu_ready;
++extern char *proc_best_name(proc_t);
++static uint64_t elden_icon_cpu_processes[64];
++static unsigned elden_icon_cpu_process_count;
++static void elden_icon_cpu_record(proc_t p)
++{
++    unsigned slot=__atomic_fetch_add(&elden_icon_cpu_process_count,1u,__ATOMIC_RELAXED);
++    if(slot<64)__atomic_store_n(&elden_icon_cpu_processes[slot],proc_uniqueid(p),__ATOMIC_RELEASE);
++    printf("ELDEN_ICON_CPU selected pid=%d unique=%llu name=%s\n",proc_pid(p),(unsigned long long)proc_uniqueid(p),proc_best_name(p));
++}
++static int elden_icon_cpu_process_selected(proc_t p)
++{
++    if(!p || !__atomic_load_n(&elden_icon_cpu_ready,__ATOMIC_ACQUIRE))return 0;
++    uint64_t identity=proc_uniqueid(p);
++    if(!identity)return 0;
++    for(unsigned i=0;i<64;++i)if(__atomic_load_n(&elden_icon_cpu_processes[i],__ATOMIC_ACQUIRE)==identity)return 1;
++    return 0;
++}
++int elden_icon_cpu_observe_process(proc_t p)
++{
++    return elden_icon_cpu_process_selected(p);
++}
++static void elden_icon_cpu_progress(proc_t p,const char *stage,int result,uint64_t value)
++{
++    static unsigned lines;
++    if(!elden_icon_cpu_process_selected(p) || __atomic_add_fetch(&lines,1u,__ATOMIC_RELAXED)>128) return;
++    printf("ELDEN_ICON_PROGRESS pid=%d unique=%llu stage=%s result=%d value=%llx flags=%llx\n",
++        proc_pid(p),(unsigned long long)proc_uniqueid(p),stage,result,(unsigned long long)value,
++        (unsigned long long)proc_getcsflags(p));
++}
++static int
++elden_icon_cpu_selected(const char *original)
++{
++    return __atomic_load_n(&elden_icon_cpu_ready,__ATOMIC_ACQUIRE) && !strcmp(original,ELDEN_ICON_ORIGINAL_PATH);
++}
++int elden_icon_cpu_exit_selected(proc_t p)
++{
++    static unsigned count;
++    if (!elden_icon_cpu_process_selected(p)) return 0;
++    return __atomic_add_fetch(&count,1u,__ATOMIC_RELAXED)<=16;
++}
++/* The owner-built clone lives in the verified RAM bindfs, not an Apple sealed
++ * volume. Admit only its observed category-6 volume failure. All other launch
++ * errors and all subsequent code-signature checks keep their original result. */
++static int elden_icon_cpu_owner_launch(proc_t p,struct image_params *imgp,int error,os_reason_t reason)
++{
++    if(error!=EPERM || !reason || reason->osr_namespace!=OS_REASON_CODESIGNING ||
++        reason->osr_code!=CODESIGNING_EXIT_REASON_LAUNCH_CONSTRAINT_VIOLATION ||
++        !elden_icon_cpu_process_selected(p) || imgp->ip_mac_return || !imgp->ip_vp ||
++        !imgp->ip_px_sa || ((struct _posix_spawnattr *)imgp->ip_px_sa)->psa_launch_type!=1 ||
++        kauth_cred_getuid(vfs_context_ucred(imgp->ip_vfs_context))!=276) return 0;
++    mount_t mount=vnode_mount(imgp->ip_vp);
++    if(vnode_vtype(imgp->ip_vp)!=VREG || strcmp(vfs_statfs(mount)->f_fstypename,"bindfs") ||
++        (vfs_flags(mount)&(MNT_RDONLY|MNT_UNION))!=(MNT_RDONLY|MNT_UNION)) return 0;
++    char *message=exit_reason_get_string_desc(reason);
++    if(!message || strnlen(message,1024)>=1024 ||
++        !strnstr(message,"c[8]p[1]m[1]e[6], (Constraint not matched)",1024)) return 0;
++    static const unsigned char expected[20]={0x15,0x2b,0xdc,0xb5,0xa3,0xa3,0xef,0x6b,0x76,0xd1,0x16,0x15,0xb0,0x30,0x54,0x17,0x64,0xed,0x4b,0x01};
++    unsigned char actual[20];
++    if(proc_getcdhash(p,actual) || memcmp(actual,expected,sizeof(expected))) return 0;
++    printf("ELDEN_ICON_OWNER_LAUNCH accepted pid=%d unique=%llu exact-cdhash=1 RAM-overlay=1 category6-volume-only\n",proc_pid(p),(unsigned long long)proc_uniqueid(p));
++    return 1;
++}
++void elden_icon_cpu_user_marker(proc_t p,uint32_t code,uint64_t status,uint64_t mode,uint64_t version,uint64_t magic)
++{
++    static unsigned reported,rejected;
++    if(code!=ELDEN_ICON_TRACE_CODE || !elden_icon_cpu_process_selected(p))return;
++    unsigned uid=kauth_cred_getuid(vfs_context_ucred(vfs_context_current()));
++    if(magic!=ELDEN_ICON_TRACE_MAGIC || mode!=0 || version!=1 || status<1 || status>10 || uid!=276){
++        if(__atomic_add_fetch(&rejected,1u,__ATOMIC_RELAXED)<=8)
++            printf("ELDEN_ICON_MARKER rejected pid=%d uid=%u status=%llu mode=%llu version=%llu magic=%llx\n",proc_pid(p),uid,(unsigned long long)status,(unsigned long long)mode,(unsigned long long)version,(unsigned long long)magic);
++        return;
++    }
++    if (__atomic_add_fetch(&reported,1u,__ATOMIC_RELAXED)>64) return;
++    static const char *const names[]={"loaded","installed","refused-process","refused-enable",
++        "refused-load","refused-uuid","refused-abi","refused-implementation","refused-race","superseded"};
++    printf("ELDEN_ICON_CPU %s pid=%d via=kdebug-marker\n",names[status-1],proc_pid(p));
++}
+diff --git a/bsd/kern/EldenIconCpuEnv.inc b/bsd/kern/EldenIconCpuEnv.inc
+new file mode 100644
+index 0000000..0bebfcf
+--- /dev/null
++++ b/bsd/kern/EldenIconCpuEnv.inc
+@@ -0,0 +1,33 @@
++// SPDX-License-Identifier: MIT
++// Included after exec_add_user_string; optional exact-service environment only.
++static int
++elden_icon_cpu_add_environment(struct image_params *imgp, int pointer_size)
++{
++    if (!__atomic_load_n(&elden_icon_cpu_ready, __ATOMIC_ACQUIRE) || pointer_size != 8 ||
++        strcmp(imgp->ip_strings, EXECUTABLE_KEY ELDEN_ICON_ORIGINAL_PATH)) return 0;
++    const char *cursor = imgp->ip_endargv;
++    for (int i=0; i<imgp->ip_envc; ++i) {
++        if (cursor >= imgp->ip_strendp) return EINVAL;
++        const char *end = memchr(cursor, 0, (size_t)(imgp->ip_strendp-cursor));
++        if (!end) return EINVAL;
++        if (!strncmp(cursor,"DYLD_INSERT_LIBRARIES=",sizeof("DYLD_INSERT_LIBRARIES=")-1) ||
++            !strncmp(cursor,"ELDEN_ICON_CPU_MODE=",sizeof("ELDEN_ICON_CPU_MODE=")-1)) {
++            printf("ELDEN_ICON_CPU environment refused: existing setting\n");
++            return 0;
++        }
++        cursor=end+1;
++    }
++    static const char *const values[] = {
++        "ELDEN_ICON_CPU_MODE=0"
++    };
++    for (unsigned i=0; i<sizeof(values)/sizeof(values[0]); ++i) {
++        int error=exec_add_user_string(imgp,CAST_USER_ADDR_T(values[i]),UIO_SYSSPACE,TRUE);
++        if (error) return error;
++        if (imgp->ip_argspace < pointer_size) return E2BIG;
++        imgp->ip_argspace -= pointer_size;
++        ++imgp->ip_envc;
++    }
++    printf("ELDEN_ICON_CPU environment appended to original service; argc=%d envc=%d\n",
++        imgp->ip_argc,imgp->ip_envc);
++    return 0;
++}
+diff --git a/bsd/kern/EldenIconCpuPaths.h b/bsd/kern/EldenIconCpuPaths.h
+new file mode 100644
+index 0000000..3a18089
+--- /dev/null
++++ b/bsd/kern/EldenIconCpuPaths.h
+@@ -0,0 +1,11 @@
++#pragma once
++#define ELDEN_ICON_ORIGINAL_PATH "/System/Library/CoreServices/iconservicesagent"
++#define ELDEN_ICON_ROOT_DIR "/private/var/elden-icon-overlay"
++#define ELDEN_ICON_SOURCE_DIR ELDEN_ICON_ROOT_DIR "/CoreServices"
++#define ELDEN_ICON_MOUNT_DIR "/System/Library/CoreServices"
++#define ELDEN_ICON_LIBRARY_PATH ELDEN_ICON_MOUNT_DIR "/EldenIconCpuMode.dylib"
++#define ELDEN_ICON_PROGRAM_PATH ELDEN_ICON_ORIGINAL_PATH
++#define ELDEN_ICON_LIBRARY_SOURCE ELDEN_ICON_SOURCE_DIR "/EldenIconCpuMode.dylib"
++#define ELDEN_ICON_PROGRAM_SOURCE ELDEN_ICON_SOURCE_DIR "/iconservicesagent"
++#define ELDEN_ICON_TRACE_CODE 0xfe700010u
++#define ELDEN_ICON_TRACE_MAGIC 0x454c44454e49434fULL
+diff --git a/bsd/kern/EldenIconCpuStage.inc b/bsd/kern/EldenIconCpuStage.inc
+new file mode 100644
+index 0000000..48e3251
+--- /dev/null
++++ b/bsd/kern/EldenIconCpuStage.inc
+@@ -0,0 +1,102 @@
++// SPDX-License-Identifier: MIT
++// Exact RAM files exposed through the existing readonly bindfs union mechanism.
++#include "EldenIconCpuPayload.h"
++static int
++elden_icon_cpu_directory(proc_t p,user_addr_t scratch,const char *path,mount_t mount,bool fresh)
++{
++    int error=copyout(path,scratch,strlen(path)+1);int32_t result=0;
++    if (error) return error;
++    struct mkdir_args md={.path=scratch,.mode=0755};error=mkdir(p,&md,&result);
++    if (error && (error!=EEXIST || fresh)) return error;
++    vnode_t vp=NULLVP;vfs_context_t ctx=vfs_context_current();
++    error=vnode_lookup(path,VNODE_LOOKUP_NOFOLLOW,&vp,ctx);
++    if (!error && (vnode_vtype(vp)!=VDIR || vnode_mount(vp)!=mount)) error=EINVAL;
++    if (vp) vnode_put(vp);
++    return error;
++}
++static int
++elden_icon_cpu_file(const char *path,const uint8_t *bytes,size_t length,uint32_t mode,mount_t mount)
++{
++    if (!length || length>131072) return EINVAL;
++    vfs_context_t ctx=vfs_context_current();vnode_t vp=NULLVP;uint8_t *check=NULL;
++    int error=vnode_open(path,O_CREAT|O_EXCL|O_NOFOLLOW|FREAD|FWRITE,0600,0,&vp,ctx),resid=0;
++    if (error) return error;
++    if (vnode_vtype(vp)!=VREG || vnode_mount(vp)!=mount) {error=EINVAL;goto done;}
++    error=vn_rdwr(UIO_WRITE,vp,(caddr_t)(uintptr_t)bytes,(int)length,0,UIO_SYSSPACE,
++        IO_NOAUTH|IO_UNIT,vfs_context_ucred(ctx),&resid,vfs_context_proc(ctx));
++    if (error || resid) {if(!error)error=EIO;goto done;}
++    struct vnode_attr va;
++    VATTR_INIT(&va);VATTR_SET(&va,va_mode,mode);VATTR_SET(&va,va_uid,0);VATTR_SET(&va,va_gid,0);
++    if ((error=vnode_setattr(vp,&va,ctx)) || (error=VNOP_FSYNC(vp,MNT_WAIT,ctx))) goto done;
++    VATTR_INIT(&va);VATTR_WANTED(&va,va_data_size);VATTR_WANTED(&va,va_mode);
++    VATTR_WANTED(&va,va_uid);VATTR_WANTED(&va,va_gid);
++    if ((error=vnode_getattr(vp,&va,ctx))) goto done;
++    if (va.va_data_size!=length || (va.va_mode&07777)!=mode || va.va_uid || va.va_gid) {error=EINVAL;goto done;}
++    check=kalloc_data(length,Z_WAITOK);if(!check){error=ENOMEM;goto done;}
++    error=vn_rdwr(UIO_READ,vp,(caddr_t)check,(int)length,0,UIO_SYSSPACE,IO_NOAUTH,
++        vfs_context_ucred(ctx),&resid,vfs_context_proc(ctx));
++    if (!error && (resid || memcmp(check,bytes,length))) error=EIO;
++done:
++    if (check) kfree_data(check,length);
++    if (vp) {int e=vnode_close(vp,FREAD|FWRITE,ctx);if(!error)error=e;}
++    return error;
++}
++static int
++elden_icon_cpu_visible(const char *path,const uint8_t *bytes,size_t length)
++{
++    vfs_context_t ctx=vfs_context_current();vnode_t vp=NULLVP;
++    int error=vnode_open(path,FREAD|O_NOFOLLOW,0,0,&vp,ctx);
++    if (error) return error;
++    mount_t mount=vnode_mount(vp);
++    if (vnode_vtype(vp)!=VREG || strcmp(vfs_statfs(mount)->f_fstypename,"bindfs") ||
++        (vfs_flags(mount)&(MNT_RDONLY|MNT_UNION))!=(MNT_RDONLY|MNT_UNION) ||
++        !native_gpu_addon_equal(vp,bytes,length,0555,ctx)) error=EIO;
++    if (!error) {
++        struct vnode_attr va;VATTR_INIT(&va);VATTR_WANTED(&va,va_uid);VATTR_WANTED(&va,va_gid);
++        error=vnode_getattr(vp,&va,ctx);if(!error&&(va.va_uid||va.va_gid))error=EINVAL;
++    }
++    int closed=vnode_close(vp,FREAD,ctx);return error?error:closed;
++}
++static void
++elden_icon_cpu_prepare(proc_t p,user_addr_t scratch)
++{
++    int enabled=0;
++    if (!PE_parse_boot_argn("elden-icon-cpu",&enabled,sizeof(enabled)) || enabled!=1) return;
++    if (native_owner_data_status || native_owner_data_readonly || native_owner_data_seed_size!=UINT64_C(536870912)) {
++        printf("ELDEN_ICON_CPU stage refused: RAM Data identity\n");return;
++    }
++    static const char source[]=ELDEN_ICON_SOURCE_DIR,point[]=ELDEN_ICON_MOUNT_DIR;
++    static const char lower[]="/System/Library/CoreServices/SystemVersion.plist";
++    vfs_context_t ctx=vfs_context_current();vnode_t data=NULLVP,probe=NULLVP;
++    volatile int mount_stage=0,mount_status=-1;bool mounted=false;
++    int error=vnode_lookup("/private/var",VNODE_LOOKUP_NOFOLLOW,&data,ctx);
++    if (error) goto done;
++    mount_t mount=vnode_mount(data);
++    if (vnode_vtype(data)!=VDIR || (vfs_flags(mount)&MNT_RDONLY) || strcmp(vfs_statfs(mount)->f_fstypename,"apfs")) {error=EINVAL;goto done;}
++    error=vnode_lookup(lower,VNODE_LOOKUP_NOFOLLOW,&probe,ctx);
++    if (error) goto done;
++    if (!(vfs_flags(vnode_mount(probe))&MNT_RDONLY)) error=EINVAL;
++    vnode_put(probe);probe=NULLVP;if(error)goto done;
++    if ((error=elden_icon_cpu_directory(p,scratch,ELDEN_ICON_ROOT_DIR,mount,true)) ||
++        (error=elden_icon_cpu_directory(p,scratch,source,mount,true))) goto done;
++    if ((error=elden_icon_cpu_file(ELDEN_ICON_LIBRARY_SOURCE,elden_icon_cpu_payload,sizeof(elden_icon_cpu_payload),0555,mount)) ||
++        (error=elden_icon_cpu_file(ELDEN_ICON_PROGRAM_SOURCE,elden_icon_agent_payload,sizeof(elden_icon_agent_payload),0555,mount))) goto done;
++    native_gpu_addon_mount(p,scratch,0xb00,source,sizeof(source),point,sizeof(point),
++        lower,ELDEN_ICON_ORIGINAL_PATH,&mount_stage,&mount_status);
++    mounted=mount_stage>=3;error=mount_status;
++    if (!error && mount_stage!=5)error=EINVAL;
++    if (!error)error=elden_icon_cpu_visible(ELDEN_ICON_ORIGINAL_PATH,elden_icon_agent_payload,sizeof(elden_icon_agent_payload));
++    if (!error)error=elden_icon_cpu_visible(ELDEN_ICON_LIBRARY_PATH,elden_icon_cpu_payload,sizeof(elden_icon_cpu_payload));
++    if (!error)__atomic_store_n(&elden_icon_cpu_ready,1u,__ATOMIC_RELEASE);
++done:
++    if (probe)vnode_put(probe);
++    if (data)vnode_put(data);
++    if (error && mounted) {
++        int rollback=copyout(point,scratch,sizeof(point));int32_t result=0;
++        struct unmount_args request={.path=scratch,.flags=0};
++        if (!rollback)rollback=unmount(p,&request,&result);
++        printf("ELDEN_ICON_CPU overlay rollback=%d\n",rollback);
++    }
++    printf("ELDEN_ICON_CPU stage=%s error=%d overlay-stage=%d library=%lu agent=%lu normal-dependency=1\n",
++        error?"refused":"ready",error,mount_stage,(unsigned long)sizeof(elden_icon_cpu_payload),(unsigned long)sizeof(elden_icon_agent_payload));
++}
+diff --git a/bsd/kern/EldenUiDispatch.inc b/bsd/kern/EldenUiDispatch.inc
+new file mode 100644
+index 0000000..84176e3
+--- /dev/null
++++ b/bsd/kern/EldenUiDispatch.inc
+@@ -0,0 +1,92 @@
++/* SPDX-License-Identifier: BSD-2-Clause-Patent */
++/* Adapted from the 21H461 Pagani typefilter/commpage/kdebug observation method.
++ * One opt-in 30 second window, armed by the existing Settings replay worker.
++ * Normal ktrace retains priority. No code patches or user-memory reads. */
++#include <kern/thread_call.h>
++#include <pexpert/pexpert.h>
++#include "EldenUiDispatchCore.h"
++extern int elden_usb_preview_line(const char *,unsigned);
++static LCK_SPIN_DECLARE(elden_ui_lock,&kdebug_lck_grp);
++static struct elden_ui_capture elden_ui_capture;
++static uint8_t elden_ui_saved_filter[KDBG_TYPEFILTER_BITMAP_SIZE];
++static uint8_t elden_ui_owned_filter[KDBG_TYPEFILTER_BITMAP_SIZE];
++static bool elden_ui_attempted;
++static uint64_t elden_ui_begin_time;
++static thread_call_t elden_ui_stop_call;
++/* Only the one-shot stop callback writes this buffer. A stack array would be
++ * auto-zeroed with SIMD by the development kernel's compiler flags. */
++static char elden_ui_line[250];
++
++/* Called by kdebug_commpage_state while its caller owns normal trace control.
++ * If another tracing client changed our filter, do not advertise an open gate. */
++static bool elden_ui_dispatch_gate(void) {
++    return os_atomic_load(&elden_ui_active,acquire) && !kdebug_enable &&
++        !os_atomic_load(&elden_ui_filter_revoked,acquire) &&
++        kdbg_typefilter && !memcmp(kdbg_typefilter,elden_ui_owned_filter,KDBG_TYPEFILTER_BITMAP_SIZE);
++}
++static void elden_ui_dispatch_stop(__unused thread_call_param_t a,
++    __unused thread_call_param_t b) {
++    ktrace_lock();
++    bool owned=elden_ui_dispatch_gate();
++    lck_spin_lock_grp(&elden_ui_lock,&kdebug_lck_grp);
++    os_atomic_store(&elden_ui_active,false,release);
++    lck_spin_unlock(&elden_ui_lock);
++    if(owned)typefilter_copy(kdbg_typefilter,elden_ui_saved_filter);
++    commpage_update_kdebug_state();
++    ktrace_unlock();
++    /* The one-shot capture is immutable now. Never emit under either lock. */
++    uint32_t emit_fail=0;
++    for(uint32_t i=0;i<elden_ui_capture.count;++i) {
++        const struct elden_ui_event *e=&elden_ui_capture.rows[i];
++        uint64_t ns=0;absolutetime_to_nanoseconds(e->time-elden_ui_begin_time,&ns);
++        int n=snprintf(elden_ui_line,sizeof(elden_ui_line),"\nELDEN_UI_DISPATCH event=%u name=%s pid=%d unique=%llu tid=%llu us=%llu arg1=%llx arg2=%llx\n",
++            i,e->target?"Preferences":"SpringBoard",e->pid,(unsigned long long)e->unique,
++            (unsigned long long)e->tid,(unsigned long long)(ns/1000),
++            (unsigned long long)e->arg1,(unsigned long long)e->arg2);
++        if(n<=0 || (size_t)n>=sizeof(elden_ui_line) || !elden_usb_preview_line(elden_ui_line,(unsigned)n))++emit_fail;
++    }
++    int n=snprintf(elden_ui_line,sizeof(elden_ui_line),"\nELDEN_UI_DISPATCH done total=%u saved=%u overflow=%u springboard=%u preferences=%u filter-restored=%u revoked=%u emit-fail=%u\n",
++        elden_ui_capture.total,elden_ui_capture.count,elden_ui_capture.overflow,
++        elden_ui_capture.targets[0],elden_ui_capture.targets[1],owned,
++        os_atomic_load(&elden_ui_filter_revoked,acquire),emit_fail);
++    if(n>0 && (size_t)n<sizeof(elden_ui_line))elden_usb_preview_line(elden_ui_line,(unsigned)n);
++}
++/* Thread-context entry; no effect without the explicit diagnostic bootarg. */
++int elden_ui_dispatch_begin(void) {
++    unsigned enabled=0;
++    if(!PE_parse_boot_argn("elden-ui",&enabled,sizeof(enabled)) || enabled!=1)return 0;
++    ktrace_lock();
++    if(elden_ui_attempted || kdebug_enable || !kdbg_typefilter) {ktrace_unlock();return -1;}
++    elden_ui_stop_call=thread_call_allocate(elden_ui_dispatch_stop,NULL);
++    if(!elden_ui_stop_call) {ktrace_unlock();return -2;}
++    elden_ui_attempted=true;
++    typefilter_copy(elden_ui_saved_filter,kdbg_typefilter);
++    typefilter_reject_all(elden_ui_owned_filter);
++    /* Exact DBG_TRACE class, scalar stores even under -O2. */
++    volatile uint8_t *owned=elden_ui_owned_filter;
++    for(unsigned i=0;i<32;++i)owned[DBG_TRACE*32+i]=255;
++    typefilter_allow_csc(elden_ui_owned_filter,ELDEN_UI_CSC);
++    typefilter_copy(kdbg_typefilter,elden_ui_owned_filter);
++    elden_ui_begin_time=mach_absolute_time();
++    os_atomic_store(&elden_ui_active,true,release);
++    commpage_update_kdebug_state();
++    uint64_t interval=0;nanoseconds_to_absolutetime(30ull*NSEC_PER_SEC,&interval);
++    thread_call_enter_delayed(elden_ui_stop_call,elden_ui_begin_time+interval);
++    ktrace_unlock();
++    return 1;
++}
++static void elden_ui_dispatch_note(struct proc *p,uint32_t code,uint64_t arg1,uint64_t arg2) {
++    if(!os_atomic_load(&elden_ui_active,acquire) || kdebug_enable ||
++        os_atomic_load(&elden_ui_filter_revoked,acquire) ||
++        !elden_ui_is_touch(code,arg1) || !p)return;
++    const char *name=proc_best_name(p);
++    unsigned target;
++    if(!strcmp(name,"SpringBoard"))target=0;
++    else if(!strcmp(name,"Preferences"))target=1;
++    else return;
++    struct elden_ui_event event={.time=mach_absolute_time(),.tid=thread_tid(current_thread()),
++        .unique=proc_uniqueid(p),.arg1=arg1,.arg2=arg2,.pid=proc_pid(p),.target=target};
++    lck_spin_lock_grp(&elden_ui_lock,&kdebug_lck_grp);
++    if(os_atomic_load(&elden_ui_active,relaxed))elden_ui_record(&elden_ui_capture,&event);
++    lck_spin_unlock(&elden_ui_lock);
++}
+diff --git a/bsd/kern/EldenUiDispatchCore.h b/bsd/kern/EldenUiDispatchCore.h
+new file mode 100644
+index 0000000..cb9018c
+--- /dev/null
++++ b/bsd/kern/EldenUiDispatchCore.h
+@@ -0,0 +1,39 @@
++/* SPDX-License-Identifier: BSD-2-Clause-Patent */
++/* 21H461 tracepoint semantics from UniXNU-Pagani_SM8750 a84204ec,
++ * phone-keyboard-trace.patch. Only UIApplication's generic event point is used.
++ * This captures evidence; it does not synthesize or modify user input. */
++#ifndef ELDEN_UI_DISPATCH_CORE_H
++#define ELDEN_UI_DISPATCH_CORE_H
++#include <stdint.h>
++#include <stddef.h>
++#define ELDEN_UI_EVENT 0x2b8701acu
++#define ELDEN_UI_CSC 0x2b87u
++#define ELDEN_UI_ROWS 32u
++struct elden_ui_event {
++    uint64_t time, tid, unique, arg1, arg2;
++    int32_t pid;
++    uint32_t target;
++};
++struct elden_ui_capture {
++    struct elden_ui_event rows[ELDEN_UI_ROWS];
++    uint64_t first, last;
++    uint32_t count, total, overflow, targets[2];
++};
++static inline int elden_ui_is_touch(uint32_t code,uint64_t arg1) {
++    return (code & ~3u)==ELDEN_UI_EVENT && (arg1 & 255u)==0;
++}
++static inline void elden_ui_record(struct elden_ui_capture *c,
++    const struct elden_ui_event *e) {
++    if(e->target>=2 || e->pid<=0)return;
++    if(!c->total)c->first=e->time;
++    c->last=e->time;
++    if(c->total!=UINT32_MAX)++c->total;
++    if(c->targets[e->target]!=UINT32_MAX)++c->targets[e->target];
++    if(c->count<ELDEN_UI_ROWS) {
++        volatile struct elden_ui_event *d=&c->rows[c->count++];
++        d->time=e->time;d->tid=e->tid;d->unique=e->unique;
++        d->arg1=e->arg1;d->arg2=e->arg2;d->pid=e->pid;d->target=e->target;
++    }
++    else if(c->overflow!=UINT32_MAX)++c->overflow;
++}
++#endif
+diff --git a/bsd/kern/EldenWatchdogPolicy.inc b/bsd/kern/EldenWatchdogPolicy.inc
+new file mode 100644
+index 0000000..af70840
+--- /dev/null
++++ b/bsd/kern/EldenWatchdogPolicy.inc
+@@ -0,0 +1,71 @@
++// SPDX-License-Identifier: MIT
++// Adapted from UniXNU's BootWatchdogPolicy.c: normal launchd overrides on RAM Data.
++// Explicit board bring-up switch; no executable, trust, or critical-exit patches.
++#include <sys/fcntl.h>
++#include <sys/stat.h>
++static volatile int elden_watchdog_policy_status = -1;
++static int
++elden_watchdog_policy(proc_t p, user_addr_t scratch)
++{
++    int enabled = 0;
++    PE_parse_boot_argn("elden-disable-watchdogd", &enabled, sizeof(enabled));
++    if (enabled != 1) return 0;
++    if (native_owner_data_status != 0 || native_owner_data_readonly != 0 ||
++        native_owner_data_seed_size != UINT64_C(536870912)) return EINVAL;
++    static const char directory[] = "/private/var/db/com.apple.xpc.launchd";
++    static const char path[] = "/private/var/db/com.apple.xpc.launchd/disabled.plist";
++    static const char marker[] = "/private/var/db/com.apple.xpc.launchd/disabled.migrated";
++    static const char policy_basic[] = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"
++        "<key>com.apple.watchdogd</key><true/></dict></plist>\n";
++    static const char policy_unported[] = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"
++        "<key>com.apple.watchdogd</key><true/>"
++        "<key>com.apple.locationd</key><true/>"
++        "<key>com.apple.nehelper</key><true/></dict></plist>\n";
++    int unported = 0;
++    PE_parse_boot_argn("elden-disable-unported-services", &unported, sizeof(unported));
++    if (unported != 0 && unported != 1) return EINVAL;
++    const char *policy = unported ? policy_unported : policy_basic;
++    size_t policy_bytes = strlen(policy);
++    if (policy_bytes > 0x600) return EINVAL;
++
++    int error = 0, fd = -1;
++    int32_t result = 0;
++    if ((error = copyout(directory, scratch, sizeof(directory)))) goto done;
++    struct mkdir_args md = {.path=scratch, .mode=0755};
++    error = mkdir(p, &md, &result);
++    if (error && error != EEXIST) goto done;
++    if ((error = copyout(path, scratch, sizeof(path)))) goto done;
++    // A fresh RAM seed is required. Never replace a pre-existing policy or follow a link.
++    struct open_args op = {.path=scratch, .flags=O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW, .mode=0644};
++    if ((error = open(p, &op, &result))) goto done;
++    fd = result;
++    if ((error = copyout(policy, scratch+0x200, policy_bytes))) goto done;
++    struct write_args wr = {.fd=fd, .cbuf=scratch+0x200, .nbyte=policy_bytes};
++    user_ssize_t written = 0;
++    if ((error = write(p, &wr, &written))) goto done;
++    if (written != (user_ssize_t)(policy_bytes)) { error=EIO; goto done; }
++    struct fchown_args owner = {.fd=fd, .uid=0, .gid=0};
++    if ((error = fchown(p, &owner, &result))) goto done;
++    struct fchmod_args mode = {.fd=fd, .mode=0644};
++    if ((error = fchmod(p, &mode, &result))) goto done;
++    struct fsync_args sync = {.fd=fd};
++    if ((error = fsync(p, &sync, &result))) goto done;
++    struct stat64 st = {0};
++    struct fstat64_args sa = {.fd=fd, .ub=scratch+0x800};
++    if ((error=sys_fstat64(p,&sa,&result)) || (error=copyin(sa.ub,&st,sizeof(st)))) goto done;
++    if (st.st_uid || st.st_gid || !S_ISREG(st.st_mode) || (st.st_mode&0777)!=0644 ||
++        st.st_size != (off_t)(policy_bytes)) error=EINVAL;
++done:
++    if (fd>=0) { struct close_args cl={.fd=fd}; int e=sys_close(p,&cl,&result); if(!error)error=e; }
++    if (!error) {
++        error=copyout(marker,scratch,sizeof(marker));
++        if (!error) {
++            struct open_args mark={.path=scratch,.flags=O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,.mode=0644};
++            error=open(p,&mark,&result);
++            if(!error){struct close_args cl={.fd=result};error=sys_close(p,&cl,&result);}
++        }
++    }
++    elden_watchdog_policy_status=error;
++    printf("ELDEN_BOOT watchdog launch policy status=%d; unported-services=%d (locationd/nehelper)\n",error,unported);
++    return error;
++}
+diff --git a/bsd/kern/source_pthread_bootstrap.c b/bsd/kern/source_pthread_bootstrap.c
+new file mode 100644
+index 0000000..86a48e9
+--- /dev/null
++++ b/bsd/kern/source_pthread_bootstrap.c
+@@ -0,0 +1,23 @@
++/* SPDX-License-Identifier: BSD-2-Clause-Patent */
++#include <kern/startup.h>
++#include <kern/debug.h>
++#include <libkern/section_keywords.h>
++#include <mach/kmod.h>
++
++extern kern_return_t pthread_start(kmod_info_t *, void *);
++SECURITY_READ_ONLY_LATE(kern_return_t) source_pthread_status = KERN_FAILURE;
++
++static void
++source_pthread_bootstrap(void)
++{
++	static kmod_info_t info = {
++		.info_version = KMOD_INFO_VERSION,
++		.name = "source-libpthread",
++		.version = "519.120.4",
++	};
++	source_pthread_status = pthread_start(&info, NULL);
++	if (source_pthread_status != KERN_SUCCESS) {
++		panic("source libpthread registration failed: %d", source_pthread_status);
++	}
++}
++STARTUP(EARLY_BOOT, STARTUP_RANK_SECOND, source_pthread_bootstrap);
+diff --git a/osfmk/kern/boot_progress.h b/osfmk/kern/boot_progress.h
+new file mode 100644
+index 0000000..92f70b4
+--- /dev/null
++++ b/osfmk/kern/boot_progress.h
+@@ -0,0 +1,34 @@
++// SPDX-License-Identifier: MIT
++#ifndef XNU_BOOT_PROGRESS_H
++#define XNU_BOOT_PROGRESS_H
++#include <stdint.h>
++#if defined(XNU_BOOT_PROGRESS) && XNU_BOOT_PROGRESS
++void boot_progress_init(void);
++void boot_progress_start(void);
++int boot_progress_active(void);
++void boot_progress_bind(uintptr_t, unsigned, unsigned, unsigned, unsigned);
++void boot_progress_putc(char);
++void boot_progress_stage(const char *);
++void boot_progress_irq(uint64_t, uint64_t, uint64_t);
++void boot_progress_poll(void);
++void boot_progress_user_breakpoint(void *, unsigned);
++void boot_progress_user_abort(void *, unsigned, uint64_t);
++void boot_progress_critical_exit(int, char *, unsigned long);
++void boot_progress_process_stage(int, const char *, const char *);
++void boot_progress_exit(int, const char *, int, unsigned, uint64_t);
++#else
++#define boot_progress_init() ((void)0)
++#define boot_progress_start() ((void)0)
++#define boot_progress_active() 0
++#define boot_progress_bind(...) ((void)0)
++static inline void boot_progress_putc(char c) { (void)c; }
++#define boot_progress_stage(s) ((void)0)
++#define boot_progress_irq(...) ((void)0)
++#define boot_progress_poll() ((void)0)
++#define boot_progress_user_breakpoint(...) ((void)0)
++#define boot_progress_user_abort(...) ((void)0)
++#define boot_progress_critical_exit(...) ((void)0)
++#define boot_progress_process_stage(...) ((void)0)
++#define boot_progress_exit(...) ((void)0)
++#endif
++#endif
