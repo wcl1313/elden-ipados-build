@@ -1,0 +1,64 @@
+name: probe-aea
+run-name: probe-aea-rootfs-27
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - name: toolchain
+        run: |
+          set -eux
+          XC=$(ls -d /Applications/Xcode_26.2*.app 2>/dev/null | head -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+      - name: tools
+        run: |
+          set -eux
+          brew install blacktop/tap/ipsw >/dev/null 2>&1 || true
+          which ipsw; ipsw version || true
+          echo "--- ipsw fw help ---"; ipsw fw --help 2>&1 | head -30 || true
+          echo "--- ipsw fw aea help ---"; ipsw fw aea --help 2>&1 | head -40 || true
+          echo "--- aea ---"; ls -l /usr/bin/aea || true; /usr/bin/aea 2>&1 | head -20 || true
+      - name: download-dmg
+        run: |
+          set -eux
+          URL='https://updates.cdn-apple.com/2026FallFCS/6074e110-d48d-40c2-b0e8-b611520941a3/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0.1_24A446_Restore.ipsw'
+          mkdir -p work && cd work
+          curl -fL --retry 3 -o ipsw.zip "$URL"
+          unzip -o ipsw.zip '043-68950-668.dmg.aea' 'Firmware/043-68950-668.dmg.aea.trustcache' >/dev/null
+          ls -l 043-68950-668.dmg.aea Firmware/043-68950-668.dmg.aea.trustcache
+          df -h .
+      - name: try-decrypt
+        run: |
+          set -eux
+          cd work
+          # attempt 1: ipsw fw aea with trustcache
+          ipsw fw aea --input 043-68950-668.dmg.aea --trustcache Firmware/043-68950-668.dmg.aea.trustcache --output root.dmg 2>&1 | tail -20 || true
+          ls -l root.dmg 2>/dev/null || true
+          # attempt 2: aea CLI with trustcache key
+          /usr/bin/aea decrypt --input 043-68950-668.dmg.aea --output root2.dmg --key 'Firmware/043-68950-668.dmg.aea.trustcache' 2>&1 | tail -20 || true
+          ls -l *.dmg 2>/dev/null || true
+      - name: mount-and-find-agent
+        run: |
+          set +e
+          cd work
+          for f in root.dmg root2.dmg; do
+            [ -f "$f" ] || continue
+            echo "== attach $f =="
+            hdiutil attach -nobrowse -readonly "$f" | tail -3
+          done
+          echo "== volumes =="; ls /Volumes
+          echo "== search iconservicesagent =="
+          find /Volumes -maxdepth 4 -name 'iconservicesagent' 2>/dev/null | head -5
+          find /Volumes -name 'iconservicesagent' 2>/dev/null | head -5
+          for p in $(find /Volumes -name 'iconservicesagent' 2>/dev/null | head -1); do shasum -a 256 "$p"; ls -l "$p"; mkdir -p ../out; cp "$p" ../out/iconservicesagent; done
+          ls -l ../out 2>/dev/null
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipados27-agent
+          path: out/
+          if-no-files-found: warn
