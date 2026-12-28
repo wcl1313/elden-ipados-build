@@ -65,6 +65,8 @@ jobs:
           if [ "${{ inputs.patch }}" = "1" ]; then
             rm -f ux/patches/xnu/*.patch
             cp patches/xnu-12377/elden-working-tree.patch ux/patches/xnu/000-elden-12377.patch
+            for f in 001-bcm2837-makeinc 002-master-bcm2837-12377 003-bcm2837-12377-support 004-elden-xnu-additions; do cp patches/xnu-12377/$f.patch ux/patches/xnu/$f.patch; done
+            ls -l ux/patches/xnu/
             ls -l ux/patches/xnu
           fi
 
