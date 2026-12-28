@@ -74,3 +74,19 @@ pexpert/pexpert/arm64/board_config.h
 4. 改 `board.toml` / `plan.json` / `clean_input_check.py` 的哈希与 profile。
 5. CI 跑 `tools/build_clean.py --target kernel --variant gui`（不需要 AVB 签名材料），先让 XNU 12377 + elden 驱动编过。
 6. kernel 过后再做 `--target boot`（stock_boot / parent_vbmeta / 自备测试密钥 / 84 MiB ELDENRAM / AVB floor 1738713600@footer0），最后走 9008 只写 `boot_a`，不动 BL。
+
+## 6. Rebase 结果（第 2 轮，已产出可套补丁）
+
+产物：`patches/xnu-12377/elden-working-tree.patch`
+规模：**71 个文件，+2896 / −91，189,218 B**；在干净的 xnu-12377.121.6 树上 `git apply` 通过，零冲突标记、零 .rej。
+
+关键发现：**Apple 在 10063 → 12377 之间删掉了 BCM2837 板级支持**。
+- `config/MASTER.arm64.bcm2837`：12377 里不存在（只有 MASTER.arm64 / .iPhoneOS / .MacOSX / .WatchOS / .BridgeOS）
+- `pexpert/pexpert/arm64/BCM2837.h`：12377 里不存在（只剩 H13~H17、VMAPPLE 等）
+
+而 24A446 的 prelink 构建路径仍写着 `DEVELOPMENT_ARM64_BCM2837`，说明上游 UniXNU 自己也是把这套板级文件随补丁带回来的。处理方式：从 xnu-10063（`d8b80295…`）取回这两个文件，再套上原补丁对它们的改动（两文件共 2,594 B 的 hunk，套用干净）。
+
+其余收敛情况：
+- 3 个文件的 hunk 在 12377 上自然失效（属上游已修）：`kern_memorystatus_freeze.c`（`#if (XNU_TARGET_OS_IOS && || …` 语法错误上游已修）、`pexpert/…/board_config.h`（MAX_CPUS 8 / MAX_CPU_CLUSTERS 2 上游已是此值）、`osfmk/vm/vm_user.c`（多余的 `(void) indices;` 上游已删）。
+- 6 处按 12377 新写法手工重写：`mach_loader.c`、`vm_shared_region.c`（12377 把 `vm_map_set_page_shift()` 改成 `vm_map_pageshift` 变量，4K 分支按新写法落）、`printf.c`（12377 的 `PE_kputc` 判空 + sptm 分支，补 `!= console_write_unbuffered` 与换行时 drain）、`makedefs/MakeInc.def`（`INCFLAGS_SDK` 加 `$(KERNEL_SDKROOT)/usr/local/include`，保留 12377 新增的 iBoot/AppleFeatures 路径）、`osfmk/conf/files.arm64`（AMCC 4 行加 `apple_amcc` 门控）。
+- 待编译阶段确认的 3 处：`pmap.c` 的 `uat_bootstrap()` 与 `osfmk/arm64/ppl/` 目录在 12377 已整体移除（PPL/UAT 走新实现），原 hunk 作废；`osfmk/arm64/start.s` 的 BCM2837 计时器路由段被重写，原 hunk 作废；`osfmk/kern/startup.c` 的 `#ifndef BCM2837` 已不存在（trust cache init 现为无条件）。若 elden 配置 `XNU_MONITOR=0`，这三处应无影响，但需实测。
