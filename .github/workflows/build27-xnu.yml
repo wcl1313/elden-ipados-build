@@ -63,10 +63,24 @@ jobs:
         run: |
           set -eux
           if [ "${{ inputs.patch }}" = "1" ]; then
-            rm -f ux/patches/xnu/*.patch ux/kits/XnuPrelink/patches/*.patch
+            rm -f ux/patches/xnu/*.patch
             cp patches/xnu-12377/elden-working-tree.patch ux/patches/xnu/000-elden-12377.patch
             ls -l ux/patches/xnu
           fi
+
+      - name: Patch the baseline script
+        run: |
+          set -eux
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          p = Path('ux/scripts/build-xnu-4k-baseline.sh')
+          s = p.read_text()
+          old = '"$ROOT"/patches/xnu/*.patch "$ROOT"/kits/XnuPrelink/patches/*.patch'
+          new = '"$ROOT"/patches/xnu/*.patch'
+          assert old in s, 'patch loop not found'
+          p.write_text(s.replace(old, new))
+          print('kit patch glob removed')
+          PYEOF
 
       - name: Build the kernel
         working-directory: ux
